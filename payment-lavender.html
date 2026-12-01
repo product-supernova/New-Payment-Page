@@ -12,6 +12,8 @@
   :root{
     --bg:#dcbafd; --ink:#12151e; --card:#eadafa; --cta-bar:#d5acfd; --grey:#8c94ae; --review:#12151e;
     --love:#f6ecff; --accent:#12151e; --coupon:#ffc700; --comet:#9b5cff;
+    /* Text dark is always #12151E (--ink); states differ only by opacity */
+    --ink-80:rgba(18,21,30,.8); --ink-70:rgba(18,21,30,.7); --ink-65:rgba(18,21,30,.65); --ink-60:rgba(18,21,30,.6); --ink-55:rgba(18,21,30,.55); --ink-25:rgba(18,21,30,.25);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
@@ -106,8 +108,8 @@
   .sec2-img{left:0;top:270px;width:360px;height:165px;display:flex;align-items:center;justify-content:center;overflow:hidden}
   .sec2-img img{width:100%;height:100%;object-fit:cover;display:none}
   .sec2-img.has img{display:block}
-  .sec2-img .empty{width:calc(100% - 32px);height:calc(100% - 24px);border:1.5px dashed rgba(18,21,30,.25);border-radius:12px;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:4px;color:rgba(18,21,30,.55);font-size:13px;text-align:center}
+  .sec2-img .empty{width:calc(100% - 32px);height:calc(100% - 24px);border:1.5px dashed var(--ink-25);border-radius:12px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:4px;color:var(--ink-55);font-size:13px;text-align:center}
   .sec2-img .empty small{font-size:11px;opacity:.8}
   .sec2-img.has .empty{display:none}
 
@@ -119,9 +121,9 @@
   .plan-card{position:absolute;left:0;top:9px;width:320px;height:86px;background:var(--card);border-radius:20px;
     border:1.5px solid #fff;display:flex;align-items:center;justify-content:space-between;padding:0 11px 0 13px;overflow:hidden;
     transition:border-color .25s ease, box-shadow .25s ease, transform .15s ease}
-  .plan.selected .plan-card{border:2px solid var(--accent);padding-left:12px;padding-right:10px;box-shadow:0 4px 8px rgba(23,31,41,.06)}
+  .plan.selected .plan-card{border:2.5px solid var(--accent);padding-left:11.5px;padding-right:9.5px;box-shadow:0 4px 8px rgba(23,31,41,.06)}
   .plan:active .plan-card{transform:scale(.985)}
-  .plan:focus-visible .plan-card{box-shadow:0 0 0 3px rgba(18,21,30,.25)}
+  .plan:focus-visible .plan-card{box-shadow:0 0 0 3px var(--ink-25)}
   .details{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
   .plan-name{font-weight:700;font-size:14px;line-height:normal}
   .price-row{display:flex;height:26px;align-items:center;gap:8px}
@@ -158,11 +160,11 @@
   .dtag .shape{position:absolute;left:0;top:0;width:79.114px;height:19.721px;display:flex;align-items:center;justify-content:center}
   .dtag .shape div{flex:none;width:19.64px;height:79.114px;position:relative;transform:rotate(-90deg) scaleY(-1) skewX(-.06deg);
     background:var(--coupon);-webkit-mask:url(assets2/775ea.svg) center/100% 100% no-repeat;mask:url(assets2/775ea.svg) center/100% 100% no-repeat;transition:background-color .3s ease}
-  .plan:not(.selected) .dtag .shape div{background:var(--grey)}   /* unselected plan: coupon greyed out */
-  .plan:not(.selected) .dtag p{color:#fff}   /* ...with white text */
+  .plan:not(.selected) .dtag .shape div{background:rgba(255,255,255,.4)}   /* unselected plan: coupon 40% white */
+  .plan:not(.selected) .dtag p{color:var(--ink-65)}   /* ...with 65% dark text */
   .plan-card{background:rgba(255,255,255,.3)}   /* ₹ plan cards: unselected 30% white */
   .plan.selected .plan-card{background:rgba(255,255,255,.3)}   /* selected: same 30% white fill as unselected */
-  .dtag p{position:absolute;left:33.01px;top:calc(50% + .32px);transform:translate(-50%,-50%);width:54.02px;text-align:center;font-weight:700;font-size:12px;color:#1a1e2d;white-space:nowrap;line-height:normal}
+  .dtag p{position:absolute;left:33.01px;top:calc(50% + .32px);transform:translate(-50%,-50%);width:54.02px;text-align:center;font-weight:700;font-size:12px;color:var(--ink);white-space:nowrap;line-height:normal}
 
   /* ===== Outline animations (style chosen in the controller) ===== */
   .fx{position:absolute;left:0;top:9px;width:320px;height:86px;border-radius:20px;pointer-events:none;z-index:1}
@@ -291,7 +293,7 @@
   body[data-accent="black"] .hero-title p{color:#5f4cf5}   /* Black theme: violet headline */
   body[data-accent="violet"] .btn{background:#6b45f4}   /* flat violet fill */
   body[data-accent="violet"][data-darkpay="on"] .btn{background:var(--ink)}   /* dark Pay button toggle */
-  .sub,.isub{color:rgba(18,21,30,.7)}   /* plan sub-lines: dark text 70% */
+  .sub,.isub{color:var(--ink-70)}   /* plan sub-lines: dark text 70% */
   .btn{transition:background-color .3s ease}
   .check,.tag{transition-property:opacity,transform,background-color}
   .swatch{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(255,255,255,.35)}
@@ -341,11 +343,15 @@
   .plan.intl.selected .icard{--band:var(--accent);--body:#e7cffe;padding:0}
   .ibody{height:100%;border-radius:18.5px;background:var(--body);padding:8px 8px 8px 12px;display:flex;gap:8px;align-items:flex-start;
     transition:background-color .3s ease}
-  /* selected card: 2px outline (unselected stays 1.5px) */
-  .plan.intl.selected .icard{border-width:24px 2px 2px}
-  body[data-cardstyle="tag"] .plan.intl.selected .icard,body[data-cardstyle="inline"] .plan.intl.selected .icard{border-width:2px}
-  .plan.intl.selected .ibody{border-radius:18px}
-  body[data-plans="3"][data-cardstyle="inline"] .plan.intl.selected .ibody{border-radius:8px}
+  /* unselected card: no white outline (border painted in the card fill, so the size doesn't change) */
+  .plan.intl:not(.selected) .icard{border-left-color:var(--body);border-right-color:var(--body);border-bottom-color:var(--body)}
+  body[data-cardstyle="tag"] .plan.intl:not(.selected) .icard,body[data-cardstyle="inline"] .plan.intl:not(.selected) .icard{border-color:var(--body);background:var(--body)}
+  .plan:not(.selected) .plan-card{border-color:transparent}
+  /* selected card: 2.5px outline (unselected stays 1.5px) */
+  .plan.intl.selected .icard{border-width:24px 2.5px 2.5px}
+  body[data-cardstyle="tag"] .plan.intl.selected .icard,body[data-cardstyle="inline"] .plan.intl.selected .icard{border-width:2.5px}
+  .plan.intl.selected .ibody{border-radius:17.5px}
+  body[data-plans="3"][data-cardstyle="inline"] .plan.intl.selected .ibody{border-radius:7.5px}
   .plan.intl.selected .ibody{padding-bottom:12px}
   .trial-band{position:absolute;left:14px;top:4px;height:24px;display:flex;align-items:center;color:rgba(127,90,246,.7);font-weight:700;font-size:12px;line-height:normal;
     white-space:nowrap;transition:color .3s ease;z-index:2;pointer-events:none}
@@ -371,9 +377,9 @@
   .trial-inline{display:none;height:20px;padding:0 8px;border-radius:20px;align-items:center;font-weight:700;font-size:12px;line-height:normal;white-space:nowrap;
     background:#fff;color:color-mix(in srgb,var(--accent) 70%,transparent);transition:background-color .3s ease,color .3s ease}
   .plan.intl.selected .trial-inline{background:var(--accent);color:#fff}
-  /* Unselected card: free trial tag greyed out, same as the unselected coupon (#8C94AE fill, dark text) */
+  /* Unselected card: free trial pill 40% white with 65% dark text, same as the unselected coupon */
   body[data-cardstyle="tag"] .plan.intl:not(.selected) .trial-band,
-  .plan.intl:not(.selected) .trial-inline{background:var(--grey);color:#fff}
+  .plan.intl:not(.selected) .trial-inline{background:rgba(255,255,255,.4);color:var(--ink-65)}   /* unselected pill: 40% white, 65% dark text */
   body[data-cardstyle="inline"] .trial-inline{display:flex}
   body[data-cardstyle="inline"] .trial-band{display:none}
   body[data-cardstyle="inline"] .plans-intl{gap:12px}
@@ -387,13 +393,15 @@
   .radio img{width:9.3px;height:9px;opacity:0;transform:scale(.4);transition:opacity .2s ease, transform .35s cubic-bezier(.34,1.56,.64,1)}
   .plan.intl.selected .radio{background:var(--accent);border-color:var(--accent)}
   .plan.intl.selected .radio img{opacity:1;transform:scale(1)}
+  .plan.intl:not(.selected) .radio{background:transparent;border-color:#fff}   /* unselected checkbox: no fill, 1.5px white outline, no tick */
+  .plan.intl:not(.selected) .iname,.plan.intl:not(.selected) .itoday{color:var(--ink-65)}   /* unselected: all card text 65% of #12151E */
   .idetails{display:flex;flex-direction:column;gap:4px;align-items:flex-start;width:188px;flex:none;color:var(--ink)}
   .iname{font-weight:700;font-size:16px;letter-spacing:.16px;line-height:normal;white-space:nowrap}
   .iname-row{display:flex;align-items:center;gap:8px}
   .itoday,.ithen{font-size:12px;line-height:normal;white-space:nowrap}
   .itoday b{font-weight:700}
   .itoday{font-size:14px;margin-top:4px}   /* price line 14px, extra 4px under the plan name */
-  .plan.intl:not(.selected) .itoday{opacity:.8}   /* unselected: 80% opacity, no bold */
+  .plan.intl .iname,.plan.intl .itoday,.plan.intl.selected .isub{color:var(--ink)}   /* selected card: all text 100% #12151E */
   .plan.intl:not(.selected) .itoday b{font-weight:400}
   .itoday{transition:opacity .3s ease}
   body[data-detail="off"] .ithen{display:none}

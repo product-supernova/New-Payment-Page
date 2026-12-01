@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supernova Plans</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;700;900&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12151e; --card:#23293b; --grey:#8c94ae; --green:#67c5a1; --outline:#79dab5; --card-light:#333952;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#0b0d13;font-family:'Onest',sans-serif;color:#fff;display:flex;justify-content:center;align-items:center;-webkit-font-smoothing:antialiased}
+  .bc{font-family:'Barlow Condensed',sans-serif;font-weight:700}
+  .abs{position:absolute}
+  img{display:block;max-width:none}
+
+  /* Phone frame */
+  .phone{position:relative;width:360px;height:min(100vh,800px);background:var(--bg);overflow:hidden;border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  @media (max-width:420px){ body{align-items:stretch} .phone{width:360px;flex:none;height:100vh;height:100dvh;border-radius:0;box-shadow:none} }
+  .scroller{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+  .scroller::-webkit-scrollbar{display:none}
+  .content{position:relative;width:360px;height:1930px;margin:0 auto}
+
+  /* Header */
+  .hero{left:0;top:0;width:360px;height:197px;overflow:hidden}
+  .hero-bg{left:0;top:0;width:360px;height:241px;background:#dcbafd}
+  .hero-shape{left:-73.5px;top:9.3px;width:533.1px;height:179.8px;display:flex;align-items:center;justify-content:center}
+  .hero-shape-inner{flex:none;width:516px;height:127.9px;position:relative;transform:scaleX(-1) rotate(5.95deg) skewX(2.92deg)}
+  .hero-shape-inner img{position:absolute;inset:0;width:100%;height:100%}
+  .hero-girl{left:188px;top:42px;width:142px;height:309px;overflow:hidden}
+  .hero-girl img{position:absolute;height:109.64%;left:-29.53%;top:0;width:159%}
+  .hero-title{left:39.42px;top:63.85px;width:181.6px;height:96.13px;display:flex;align-items:center;justify-content:center}
+  .hero-title p{transition:opacity .2s ease, transform .2s ease;transform:rotate(-1deg);width:180px;font-size:26px;line-height:normal;color:#12151e}
+  .masked{-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-mode:alpha;mask-mode:alpha}
+  .masked img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+  /* Status bar */
+  .status{left:-0.93px;top:-0.5px;width:360px;height:53px;display:flex;justify-content:center;align-items:center;gap:238.88px;z-index:3;padding-top:.8px}
+
+  /* USPs */
+  .usps{left:18px;top:173px;width:326px;display:flex;flex-direction:column;align-items:center}
+  .stack{display:grid;grid-template:max-content/max-content}
+  .stack>*{grid-area:1/1}
+  .flipY{transform:scaleY(-1) rotate(180deg)}
+  .usp-list{margin:9px 0 0 18px;width:290.46px;display:flex;flex-direction:column;gap:4px;position:relative}
+  .usp-row{display:flex;gap:8px;align-items:center}
+  .usp-row p{font-weight:700;font-size:14px;color:#12151e;width:240px}
+  .usp-ico{position:relative;width:32px;height:32px;flex:none}
+  .divider{width:284px;height:1px;position:relative}
+  .proof p{margin:6px 0 0 22px;width:256px;text-align:center;font-size:14px;color:#12151e;position:relative}
+
+  /* Social */
+  .social{left:calc(50% - 2px);transform:translateX(-50%);top:363px;width:242px;display:flex;gap:29px;align-items:flex-end}
+  .laurel{display:flex;align-items:center}
+  .t10{font-size:10px;line-height:normal;text-align:center;color:#fff}
+
+  /* Plans */
+  .plans{left:20px;top:432px;width:320px;display:flex;flex-direction:column;gap:2.5px} /* visible card gap 23px -> 11.5px */
+  .plan{position:relative;height:95px;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+  .plan-card{position:absolute;left:0;top:9px;width:320px;height:86px;background:var(--card);border-radius:12px;
+    box-shadow:0 4px 8px rgba(23,31,41,.06);display:flex;align-items:center;justify-content:space-between;padding:0 11px 0 13px;
+    border:1.5px solid transparent;transition:border-color .25s ease, transform .15s ease}
+  .plan:active .plan-card{transform:scale(.985)}
+  .plan:focus-visible .plan-card{box-shadow:0 0 0 2px rgba(121,218,181,.5)}
+  .plan.selected .plan-card{border-color:var(--outline)}
+  /* Selected plan fill */
+  .plan-card{transition:border-color .25s ease, background-color .3s ease, transform .15s ease}
+  .plan.selected .plan-card{background:#162d24}
+  .details{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+  .plan-name{font-weight:700;font-size:14px;line-height:normal}
+  .price-row{display:flex;height:26px;align-items:center;gap:8px}
+  .p1-price{display:flex;font-weight:700;align-items:flex-start}
+  .p1-price .rs{font-size:14px;line-height:20px}
+  .p1-price .amt{font-size:20px;letter-spacing:.4px;line-height:normal}
+  .strike{font-size:14px;color:var(--grey);width:39px;height:30px;display:flex;align-items:center;text-decoration:line-through}
+  .sub{font-size:12px;line-height:normal}
+  .p2-price{display:flex;gap:2px;align-items:center;color:var(--grey);transition:color .3s ease}
+  .p2-price .num{display:flex;gap:2px;font-weight:700;align-items:flex-start}
+  .p2-price .num .rs{font-size:14px;line-height:20px}
+  .p2-price .num .amt{font-size:24px;line-height:normal}
+  .p2-price .days{font-size:14px;width:67px;height:30px;display:flex;align-items:center}
+  .plan.selected .p2-price{color:#fff}
+  /* Unselected plans: price + coupon go grey (#8C94AE); selected restores white price + yellow coupon */
+  .p1-price{color:var(--grey);transition:color .3s ease}
+  .plan.selected .p1-price{color:#fff}
+  .plan .dtag .shape div{background:var(--grey);transition:background-color .3s ease;
+    -webkit-mask:url(assets/775ea.svg) center/100% 100% no-repeat;mask:url(assets/775ea.svg) center/100% 100% no-repeat}
+  .plan.selected .dtag .shape div{background:#ffc700}
+  .plan .dtag .shape img{display:none}
+
+  .tag{position:absolute;top:0;left:calc(50% + 101px);transform:translateX(-50%) scale(.6);opacity:0;height:20px;padding:3px 8px;border-radius:20px;
+    background:var(--green);color:#12151e;font-weight:700;font-size:12px;line-height:normal;white-space:nowrap;display:flex;align-items:center;
+    transition:opacity .25s ease, transform .35s cubic-bezier(.34,1.56,.64,1);z-index:2;pointer-events:none}
+  .plan.selected .tag{opacity:1;transform:translateX(-50%) scale(1)}
+
+  /* Autopay tag loop icon (Figma 5331:3879) */
+  .tag-auto{gap:2px}
+  .loop{position:relative;width:12px;height:12px;flex:none}
+  .loop-in{position:absolute;inset:14.15% 16.67%}
+  .loop-in img{position:absolute;inset:-6.54% -7.03%;width:calc(100% + 14.06%);height:calc(100% + 13.08%)}
+  .plan.selected .loop{animation:loopspin .7s cubic-bezier(.45,0,.2,1) .15s}
+  @keyframes loopspin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  /* ===== One-time outline animations (style chosen in the controller) ===== */
+  .fx{position:absolute;left:0;top:9px;width:320px;height:86px;border-radius:12px;pointer-events:none;z-index:1}
+  .trace{overflow:visible}
+  .trace rect{fill:none;stroke:var(--outline);stroke-width:2.5;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0}
+  .glow,.ring,.ring2,.sweep{opacity:0}
+
+  /* 1. Trace — a line draws around the card */
+  body[data-outline="trace"] .plan.animate .trace rect{animation:trace .7s cubic-bezier(.65,0,.35,1) forwards}
+  body[data-outline="trace"] .plan.animate .glow{animation:glow .9s ease-out .45s forwards}
+  @keyframes trace{0%{stroke-dashoffset:1;opacity:1}85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+  @keyframes glow{0%{opacity:1;box-shadow:0 0 0 0 rgba(121,218,181,.65)}100%{opacity:1;box-shadow:0 0 0 10px rgba(121,218,181,0)}}
+
+  /* 2. Glow pulse — soft halo breathes in then settles */
+  body[data-outline="pulse"] .plan.animate .glow{animation:pulse 1s ease-out forwards}
+  @keyframes pulse{0%{opacity:1;box-shadow:0 0 0 0 rgba(121,218,181,0),0 0 0 0 rgba(121,218,181,0)}
+    35%{opacity:1;box-shadow:0 0 0 3px rgba(121,218,181,.9),0 0 22px 4px rgba(121,218,181,.55)}
+    100%{opacity:1;box-shadow:0 0 0 0 rgba(121,218,181,0),0 0 0 0 rgba(121,218,181,0)}}
+
+  /* 3. Comet sweep — a bright highlight runs once around the border */
+  @property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+  .sweep{padding:2px;background:conic-gradient(from var(--a),transparent 0 62%,rgba(121,218,181,.4) 75%,#79dab5 90%,#fff 96%,transparent 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  body[data-outline="sweep"] .plan.animate .sweep{animation:sweep .9s cubic-bezier(.5,0,.3,1) forwards}
+  @keyframes sweep{0%{opacity:1;--a:0deg}85%{opacity:1}100%{opacity:0;--a:360deg}}
+
+  /* 4. Pop — card springs up as the outline lands */
+  body[data-outline="pop"] .plan.animate .plan-card{animation:pop .55s cubic-bezier(.34,1.56,.64,1)}
+  body[data-outline="pop"] .plan.animate .glow{animation:popflash .55s ease-out forwards}
+  @keyframes pop{0%{transform:scale(.96)}55%{transform:scale(1.035)}100%{transform:scale(1)}}
+  @keyframes popflash{0%{opacity:1;box-shadow:inset 0 0 0 2px #79dab5,0 0 0 0 rgba(121,218,181,.6)}100%{opacity:0;box-shadow:inset 0 0 0 2px #79dab5,0 0 14px 2px rgba(121,218,181,0)}}
+
+  /* 5. Ripple — two rings expand outward from the outline */
+  .ring,.ring2{border:2px solid var(--outline)}
+  body[data-outline="ripple"] .plan.animate .ring{animation:ripple .8s ease-out forwards}
+  body[data-outline="ripple"] .plan.animate .ring2{animation:ripple .8s ease-out .18s forwards}
+  @keyframes ripple{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.06,1.22)}}
+
+  /* ===== Coupon + Pay button microanimations ===== */
+  .dtag{--r:0deg;transform:rotate(var(--r))}
+  body[data-coupon="on"] .plan .dtag.stamp,
+  body[data-ctacoupon="on"] #ctaCoupon.stamp{animation:wiggle .6s ease-in-out;transform-origin:50% 50%}
+  @keyframes wiggle{
+    0%,100%{transform:rotate(var(--r))}
+    15%{transform:rotate(calc(var(--r) - 9deg))}
+    30%{transform:rotate(calc(var(--r) + 8deg))}
+    45%{transform:rotate(calc(var(--r) - 6deg))}
+    60%{transform:rotate(calc(var(--r) + 4deg))}
+    75%{transform:rotate(calc(var(--r) - 2deg))}}
+  .btn::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;transform:skewX(-20deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);opacity:0}
+  body[data-pay="on"] .btn.bump{animation:bump .45s cubic-bezier(.34,1.56,.64,1)}
+  body[data-pay="on"] .btn.bump::after{animation:shine .7s ease-out .1s}
+  @keyframes bump{0%{transform:scale(1)}35%{transform:scale(.96)}70%{transform:scale(1.025)}100%{transform:scale(1)}}
+  @keyframes shine{0%{left:-40%;opacity:1}100%{left:120%;opacity:1}}
+
+  /* ===== USP icon microanimations (loop, staggered) ===== */
+  .usps.play .ico-speak{animation:speak .9s ease-in-out}
+  .usps.play .ico-zap{animation:zap .7s ease-out .35s}
+  .usps.play .ico-trophy{animation:trophy .9s cubic-bezier(.34,1.56,.64,1) .7s}
+  @keyframes speak{0%,100%{transform:scale(1) rotate(0)}20%{transform:scale(1.15) rotate(-6deg)}40%{transform:scale(1.05) rotate(4deg)}60%{transform:scale(1.12) rotate(-3deg)}80%{transform:scale(1.02) rotate(1deg)}}
+  @keyframes zap{0%,100%{transform:scale(1) rotate(0);filter:none}
+    25%{transform:scale(1.25) rotate(-12deg);filter:brightness(1.5) drop-shadow(0 0 4px rgba(64,185,248,.9))}
+    45%{transform:scale(.92) rotate(8deg)}65%{transform:scale(1.08) rotate(-3deg);filter:brightness(1.2) drop-shadow(0 0 2px rgba(64,185,248,.6))}}
+  @keyframes trophy{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-6px) rotate(-8deg)}55%{transform:translateY(0) rotate(6deg)}75%{transform:translateY(-2px) rotate(-3deg)}}
+  .hero-title p.swap{opacity:0;transform:rotate(-1deg) translateY(6px)}
+  .slider{display:flex;align-items:center;gap:10px;padding:6px 0}
+  .slider input{flex:1;accent-color:var(--green)}
+  .slider output{width:34px;text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+  .slider.disabled{opacity:.4;pointer-events:none}
+  /* ===== International market plans ===== */
+  .plans-intl{left:20px;top:432px;width:320px;display:none;flex-direction:column;gap:12px}
+  body[data-market="intl"] .plans-in{display:none}
+  body[data-market="intl"] .plans-intl{display:flex}
+  .plan.intl{height:84px}
+  .plan.intl .fx{top:0;height:84px}
+  .icard{top:0;height:84px;padding:0 11px 0 13px}
+  .plan.intl.selected .icard{border-color:var(--green);padding-left:12px}
+  .idetails{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+  .iname{font-family:'Onest',sans-serif;font-weight:700;font-size:16px;line-height:22px;color:#fff;white-space:nowrap}
+  .iprice-row{display:flex;gap:8px;height:26px;align-items:center}
+  .iprice{display:flex;align-items:flex-start;font-weight:700;color:#fff;white-space:nowrap}
+  .iprice{font-family:'Onest',sans-serif}.iprice .c{font-size:13px;line-height:18px}.iprice .a{font-size:20px;line-height:25px}.iprice .d{font-size:11px;line-height:15px}
+  .istrike{font-size:14px;color:var(--grey);text-decoration:line-through;white-space:nowrap}
+  .pill{height:16px;padding:4px 6px;border-radius:12px;background:var(--grey);display:flex;align-items:center;font-weight:700;font-size:10px;color:#12151e;white-space:nowrap;transition:background-color .3s ease}
+  .plan.intl.selected .pill{background:#ffe535}
+  .isub{font-size:12px;color:var(--grey);white-space:nowrap}
+  .icheck{width:16px;height:16px;border-radius:29.7px;background:var(--green);display:flex;align-items:center;justify-content:center;flex:none;
+    opacity:0;transform:scale(.4);transition:opacity .2s ease, transform .35s cubic-bezier(.34,1.56,.64,1)}
+  .plan.intl.selected .icheck{opacity:1;transform:scale(1)}
+  body[data-coupon="on"] .plan .pill.stamp{animation:wiggle .6s ease-in-out}
+  .pill{--r:0deg}
+  /* White Pay button text variant (button stays green) */
+  .btn{transition:color .25s ease}
+  body[data-ctawhite="on"] .btn{color:#fff}
+  body[data-ctawhite="on"] .btn #ctaSub{color:rgba(255,255,255,.85)}
+  /* ===== Controller panel ===== */
+  .ctrl{position:fixed;top:20px;right:20px;width:270px;background:#1b1f2b;border:1px solid #2e3446;border-radius:14px;
+    box-shadow:0 20px 50px rgba(0,0,0,.45);font-size:13px;color:#d9deea;z-index:100;overflow:hidden}
+  .ctrl-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;cursor:pointer;font-weight:700;color:#fff;user-select:none}
+  .ctrl-head span{color:var(--grey);font-weight:400;transition:transform .2s}
+  .ctrl.collapsed .ctrl-body{display:none}
+  .ctrl.collapsed .ctrl-head span{transform:rotate(-90deg)}
+  .ctrl-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:14px}
+  .ctrl h4{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--grey);margin-bottom:8px;font-weight:700}
+  .sw{display:flex;justify-content:space-between;align-items:center;padding:6px 0;cursor:pointer}
+  .sw input{appearance:none;width:34px;height:20px;border-radius:20px;background:#3a4157;position:relative;cursor:pointer;transition:background .2s;flex:none}
+  .sw input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+  .sw input:checked{background:var(--green)}
+  .sw input:checked::after{transform:translateX(14px)}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+  .opt:hover{background:#232838}
+  .opt:has(input:checked){border-color:#3c6b5a;background:#1f2c2a}
+  .opt input{accent-color:var(--green);margin-top:2px}
+  .opt b{display:block;color:#fff;font-size:13px}
+  .opt small{color:var(--grey);font-size:11px}
+  .seg{display:flex;background:#12151e;border-radius:8px;padding:3px}
+  .seg button{flex:1;border:0;background:transparent;color:#c3c9d9;font:inherit;padding:7px 0;border-radius:6px;cursor:pointer}
+  .seg button.on{background:var(--card);color:#fff;font-weight:700}
+  .replay{border:1px solid #3a4157;background:transparent;color:#fff;font:inherit;padding:8px;border-radius:8px;cursor:pointer}
+  .replay:hover{border-color:var(--green)}
+  .annual{display:none}
+  body[data-plans="3"] .annual{display:block}
+
+  /* Discount tag */
+  .dtag{position:relative;width:79.114px;height:19.721px;flex:none}
+  .dtag .shape{position:absolute;left:0;top:0;width:79.114px;height:19.721px;display:flex;align-items:center;justify-content:center}
+  .dtag .shape div{flex:none;width:19.64px;height:79.114px;position:relative;transform:rotate(-90deg) scaleY(-1) skewX(-.06deg)}
+  .dtag .shape img{position:absolute;inset:0;width:100%;height:100%}
+  .dtag p{position:absolute;left:33.01px;top:calc(50% + .32px);transform:translate(-50%,-50%);width:54.02px;text-align:center;font-weight:700;font-size:12px;color:#1a1e2d;white-space:nowrap;line-height:normal}
+
+  /* Reviews */
+  .reviews{left:-1px;top:804px;width:362px;display:flex;flex-direction:column;gap:20px}
+  .rv-head{display:flex;flex-direction:column;gap:8px;align-items:center}
+  .rv-cards{display:flex;flex-direction:column;gap:32px;align-items:center}
+  .rv-list{width:324px;display:flex;flex-direction:column;gap:16px}
+  .rv{position:relative;width:100%;height:214.64px;background:var(--card);border-radius:4px}
+  .rv-in{position:absolute;left:6.3%;top:19.59px;width:87.4%;height:166.63px;display:flex;flex-direction:column;gap:13.058px}
+  .rv-top{display:flex;justify-content:space-between;align-items:flex-start}
+  .rv-date{font-size:9.793px;color:var(--grey);text-align:right;width:93.85px}
+  .rv-text{font-size:12px;height:81.61px;line-height:normal}
+  .rv-name{display:flex;gap:6.529px;align-items:center}
+  .avatar{width:22.851px;height:22.851px;border-radius:11.426px;background:#ffb2e0;display:flex;align-items:center;justify-content:center;flex:none}
+  .avatar .m{position:relative;overflow:hidden}
+  .avatar .m img{position:absolute}
+  .rv-name p{font-weight:700;font-size:13.058px}
+  .love{width:302px;height:160.6px;display:flex;flex-direction:column;gap:12px;color:var(--card-light);text-transform:uppercase;font-weight:900}
+
+  /* Fixed CTA */
+  .cta{position:absolute;left:0;right:0;bottom:0;background:var(--card);display:flex;flex-direction:column;align-items:center;padding:20px 0 50px;z-index:10}
+  .cta-inner{position:relative;width:320px;height:50px}
+  .btn{position:absolute;inset:0;background:var(--green);border:0;border-radius:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+    font-family:inherit;font-weight:700;font-size:16px;letter-spacing:.16px;color:#12151e;overflow:hidden}
+  .btn:active{filter:brightness(.95)}
+  .btn span{display:inline-block;transition:transform .25s ease, opacity .25s ease}
+  .btn span.swap{transform:translateY(8px);opacity:0}
+  .btn{flex-direction:column;gap:2px}
+  .btn #ctaSub{display:block;font-weight:400;font-size:11px;letter-spacing:0;color:rgba(18,21,30,.75);line-height:normal;
+    max-height:0;opacity:0;overflow:hidden;transition:max-height .25s ease, opacity .25s ease, transform .25s ease}
+  .btn #ctaSub.show{max-height:16px;opacity:1}
+  .cta-tag{position:absolute;left:22.68px;top:-10.06px;width:79.754px;height:22.47px;display:flex;align-items:center;justify-content:center;transition:opacity .25s ease, transform .3s ease;z-index:1}
+  .cta-tag .dtag{--r:-2deg}
+  .cta-tag.hide{opacity:0;transform:translateY(6px)}
+</style>
+</head>
+<body data-outline="sweep" data-coupon="on" data-ctacoupon="on" data-pay="on" data-plans="2" data-market="in">
+<div class="phone">
+  <div class="scroller">
+    <div class="content">
+
+      <!-- Customer reviews -->
+      <div class="abs reviews">
+        <div class="rv-head">
+          <div class="stack">
+            <p class="bc" style="height:45px;line-height:54px;font-size:24px;text-align:center;width:206px;white-space:pre-wrap">Millions          Supernova</p>
+            <div style="width:38px;height:33.68px;margin:11.66px 0 0 70.5px;position:relative"><img src="assets/1eed8.svg" alt="" style="position:absolute;inset:0;width:100%;height:100%"></div>
+          </div>
+          <p style="font-size:14px;color:var(--grey);text-align:center;width:218px;line-height:normal"><span style="color:#fff">2 Crore+</span> downloads, <span style="color:#fff">4.8 rating</span> and <span style="color:#fff">3 lakh+ reviews</span></p>
+        </div>
+        <div class="rv-cards">
+          <div class="rv-list">
+            <div class="rv"><div class="rv-in">
+              <div class="rv-top"><img src="assets/df7bd.svg" alt="" width="23.586" height="19.655">
+                <div style="display:flex;flex-direction:column;gap:10.61px;align-items:flex-end;width:87.32px"><img src="assets/777ac.svg" alt="5 stars" width="87.324" height="13.201"><p class="rv-date">15 September 2026</p></div></div>
+              <p class="rv-text">Supernova is an amazing platform for improving English from the basics. I really like its simple, practical, and step-by-step teaching method. It helps me understand sentence structures, grammar, vocabulary, and speaking.....</p>
+              <div class="rv-name"><div class="avatar"><div class="m masked" style="width:29.38px;height:29.38px;margin:-2.45px 0 0 -3.26px;align-self:flex-start;-webkit-mask-image:url(assets/13442.svg);mask-image:url(assets/13442.svg);-webkit-mask-size:22.852px 22.852px;mask-size:22.852px 22.852px;-webkit-mask-position:3.264px 2.448px;mask-position:3.264px 2.448px"><img src="assets/0b455.png" alt="" style="height:2448.98%;left:-35.71%;top:-255.1%;width:1102.04%"></div></div><p>Manoj Kumar Saini</p></div>
+            </div></div>
+            <div class="rv"><div class="rv-in">
+              <div class="rv-top"><img src="assets/df7bd.svg" alt="" width="23.586" height="19.655">
+                <div style="display:flex;flex-direction:column;gap:10.61px;align-items:flex-end;width:87.32px"><img src="assets/14cf5.svg" alt="5 stars" width="87.324" height="13.202"><p class="rv-date">16 September 2026</p></div></div>
+              <p class="rv-text">Supernova is a great platform for improving English speaking and communication skills. The course is well-structured, practical, and easy to follow. The trainers provide useful guidance, regular practice, and confidence-building activities.....</p>
+              <div class="rv-name"><div class="avatar"><div class="m masked" style="width:29.561px;height:28.391px;margin:-2.45px 0 0 -3.26px;align-self:flex-start;-webkit-mask-image:url(assets/13442.svg);mask-image:url(assets/13442.svg);-webkit-mask-size:22.852px 22.852px;mask-size:22.852px 22.852px;-webkit-mask-position:3.264px 2.448px;mask-position:3.264px 2.448px"><img src="assets/0b455.png" alt="" style="height:2474.23%;left:-32.67%;top:-1540.21%;width:1069.31%"></div></div><p>Naved Khan</p></div>
+            </div></div>
+            <div class="rv"><div class="rv-in">
+              <div class="rv-top"><img src="assets/df7bd.svg" alt="" width="23.586" height="19.655">
+                <div style="display:flex;flex-direction:column;gap:10.61px;align-items:flex-end;width:87.32px"><img src="assets/e6f94.svg" alt="5 stars" width="87.324" height="13.202"><p class="rv-date">17 September 2026</p></div></div>
+              <p class="rv-text">I am really enjoying the Grammar Practice feature in the Supernova app. It is very helpful because it identifies and fixes my grammar mistakes while I am practicing. Whenever I make a mistake, the app helps me understand the correct sentence.....</p>
+              <div class="rv-name"><div class="avatar"><div class="m masked" style="width:27.862px;height:28.448px;margin:-2.45px 0 0 -2.45px;align-self:flex-start;-webkit-mask-image:url(assets/13442.svg);mask-image:url(assets/13442.svg);-webkit-mask-size:22.852px 22.852px;mask-size:22.852px 22.852px;-webkit-mask-position:2.448px 2.448px;mask-position:2.448px 2.448px"><img src="assets/56ce7.png" alt="" style="height:2474.23%;left:-38.95%;top:-257.73%;width:1136.84%"></div></div><p>Sudha Rani</p></div>
+            </div></div>
+          </div>
+          <div class="love">
+            <div>
+              <p style="font-size:40px;line-height:48px;letter-spacing:.8px">Build your</p>
+              <p style="font-size:44px;line-height:56px;letter-spacing:.88px;white-space:nowrap">Confidence</p>
+            </div>
+            <div style="position:relative;width:215px;height:36px">
+              <p style="position:absolute;left:0;top:-10.39px;font-size:20px;line-height:28px;letter-spacing:.4px;white-space:pre">with     Supernova</p>
+              <img src="assets/35dd4.svg" alt="" class="abs" style="left:62px;top:-3.44px" width="18.333" height="15.781">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plans -->
+      <div class="abs plans plans-in" role="radiogroup" aria-label="Subscription plans">
+        <div class="plan annual" data-title="Make English a daily habit in 12 months" data-cta="Pay ₹1,199 for 12 months" data-off="60% OFF" role="radio" aria-checked="false" tabindex="-1">
+          <div class="plan-card">
+            <div class="details">
+              <p class="plan-name">12 months</p>
+              <div class="price-row">
+                <div class="p1-price"><span class="rs">₹</span><span class="amt">1,199</span></div>
+                <div class="strike" style="width:52px">₹2,999</div>
+                <div class="dtag"><div class="shape"><div><img src="assets/775ea.svg" alt=""></div></div><p>60% OFF</p></div>
+              </div>
+              <p class="sub" style="color:rgba(255,255,255,.8);width:189px">One time payment of ₹1,199</p>
+            </div>
+          </div>
+          <div class="fx glow"></div><div class="fx ring"></div><div class="fx ring2"></div><div class="fx sweep"></div>
+          <svg class="fx trace" viewBox="0 0 320 86" preserveAspectRatio="none"><rect x="0.75" y="0.75" width="318.5" height="84.5" rx="11.25" pathLength="1"/></svg>
+          <div class="tag">No Autopay</div>
+        </div>
+        <div class="plan selected" data-title="Make English a daily habit in 3 months" data-cta="Pay ₹499 for 3 months" data-off="50% OFF" role="radio" aria-checked="true" tabindex="0">
+          <div class="plan-card">
+            <div class="details">
+              <p class="plan-name">3 months</p>
+              <div class="price-row">
+                <div class="p1-price"><span class="rs">₹</span><span class="amt">499</span></div>
+                <div class="strike">₹899</div>
+                <div class="dtag"><div class="shape"><div><img src="assets/775ea.svg" alt=""></div></div><p>50% OFF</p></div>
+              </div>
+              <p class="sub" style="color:rgba(255,255,255,.8);width:189px">One time payment of ₹499</p>
+            </div>
+          </div>
+          <div class="fx glow"></div><div class="fx ring"></div><div class="fx ring2"></div><div class="fx sweep"></div>
+          <svg class="fx trace" viewBox="0 0 320 86" preserveAspectRatio="none"><rect x="0.75" y="0.75" width="318.5" height="84.5" rx="11.25" pathLength="1"/></svg>
+          <div class="tag">No Autopay</div>
+        </div>
+        <div class="plan" data-title="Become fluent with 24x7 AI English tutor" data-cta="Pay ₹9 for 3 days" data-cta-sub="Then ₹299/month. Cancel anytime" data-off="" role="radio" aria-checked="false" tabindex="-1">
+          <div class="plan-card">
+            <div class="details">
+              <p class="plan-name">Monthly</p>
+              <div class="price-row" style="gap:12px">
+                <div class="p2-price"><div class="num"><span class="rs">₹</span><span class="amt">9</span></div><div class="days">for 3 days</div></div>
+              </div>
+              <p class="sub" style="color:var(--grey);width:219px">Then <b>₹</b>299/month. Cancel anytime</p>
+            </div>
+          </div>
+          <div class="fx glow"></div><div class="fx ring"></div><div class="fx ring2"></div><div class="fx sweep"></div>
+          <svg class="fx trace" viewBox="0 0 320 86" preserveAspectRatio="none"><rect x="0.75" y="0.75" width="318.5" height="84.5" rx="11.25" pathLength="1"/></svg>
+          <div class="tag tag-auto"><span class="loop"><span class="loop-in"><img src="assets/89acd.svg" alt=""></span></span>Autopay</div>
+        </div>
+      </div>
+
+      <!-- International market plans (Figma 5340:3887) -->
+      <div class="abs plans-intl" role="radiogroup" aria-label="Subscription plans">
+        <div class="plan intl annual selected" data-cta="Pay $119.88 for 1 year" data-off="50% OFF" role="radio" aria-checked="true" tabindex="0">
+          <div class="plan-card icard">
+            <div class="idetails">
+              <p class="iname">Annual</p>
+              <div class="iprice-row">
+                <div class="iprice"><span class="c">$</span><span class="a">119</span><span class="d">88</span></div>
+                <p class="istrike"><b>$</b>239.88</p>
+                <div class="dtag"><div class="shape"><div><img src="assets/775ea.svg" alt=""></div></div><p>50% OFF</p></div>
+              </div>
+              <p class="isub">Billed yearly ($9.99/month)</p>
+            </div>
+            <div class="icheck"><img src="assets/2723d.svg" alt="" width="7.2318" height="7.2"></div>
+          </div>
+          <div class="fx glow"></div><div class="fx ring"></div><div class="fx ring2"></div><div class="fx sweep"></div>
+          <svg class="fx trace" viewBox="0 0 320 84" preserveAspectRatio="none"><rect x="0.75" y="0.75" width="318.5" height="82.5" rx="11.25" pathLength="1"/></svg>
+        </div>
+        <div class="plan intl" data-cta="Pay $47.97 for 3 months" data-off="20% OFF" role="radio" aria-checked="false" tabindex="-1">
+          <div class="plan-card icard">
+            <div class="idetails">
+              <p class="iname">Quarter</p>
+              <div class="iprice-row">
+                <div class="iprice"><span class="c">$</span><span class="a">47</span><span class="d">97</span></div>
+                <p class="istrike"><b>$</b>59.97</p>
+                <div class="dtag"><div class="shape"><div><img src="assets/775ea.svg" alt=""></div></div><p>20% OFF</p></div>
+              </div>
+              <p class="isub">Billed every 3 months ($15.99/month)</p>
+            </div>
+            <div class="icheck"><img src="assets/2723d.svg" alt="" width="7.2318" height="7.2"></div>
+          </div>
+          <div class="fx glow"></div><div class="fx ring"></div><div class="fx ring2"></div><div class="fx sweep"></div>
+          <svg class="fx trace" viewBox="0 0 320 84" preserveAspectRatio="none"><rect x="0.75" y="0.75" width="318.5" height="82.5" rx="11.25" pathLength="1"/></svg>
+        </div>
+        <div class="plan intl" data-cta="Pay $19.99 for 1 month" data-off="" role="radio" aria-checked="false" tabindex="-1">
+          <div class="plan-card icard">
+            <div class="idetails">
+              <p class="iname">Monthly</p>
+              <div class="iprice-row">
+                <div class="iprice"><span class="c">$</span><span class="a">19</span><span class="d">99</span></div>
+              </div>
+              <p class="isub">Billed monthly. Cancel anytime</p>
+            </div>
+            <div class="icheck"><img src="assets/2723d.svg" alt="" width="7.2318" height="7.2"></div>
+          </div>
+          <div class="fx glow"></div><div class="fx ring"></div><div class="fx ring2"></div><div class="fx sweep"></div>
+          <svg class="fx trace" viewBox="0 0 320 84" preserveAspectRatio="none"><rect x="0.75" y="0.75" width="318.5" height="82.5" rx="11.25" pathLength="1"/></svg>
+        </div>
+      </div>
+
+      <!-- Social validation -->
+      <div class="abs social">
+        <div class="laurel" style="gap:6px;height:48px">
+          <div style="transform:scaleY(-1) rotate(180deg)"><img src="assets/f47bc.svg" alt="" width="15.991" height="41.944"></div>
+          <div style="width:58px;height:48px;display:flex;flex-direction:column;align-items:center">
+            <div class="bc" style="height:21.7px;display:flex;align-items:center;font-size:20px;letter-spacing:.26px">#1</div>
+            <div style="height:26px;display:flex;flex-direction:column;align-items:center">
+              <p class="t10" style="width:52.46px">Education</p>
+              <div style="display:flex;gap:3.589px;align-items:center"><img src="assets/dd0de.png" alt="" style="width:10px;height:10px;border-radius:1.918px;object-fit:cover"><p class="t10" style="white-space:nowrap">Appstore</p></div>
+            </div>
+          </div>
+          <img src="assets/b2310.svg" alt="" width="15.984" height="41.906">
+        </div>
+        <div class="laurel" style="gap:4px">
+          <img src="assets/46eb7.svg" alt="" width="16.006" height="44.899">
+          <div style="width:64px;height:49px;display:flex;flex-direction:column;gap:3.32px;align-items:center">
+            <div style="display:flex;gap:4px;align-items:center;justify-content:center"><img src="assets/aa4c3.svg" alt="" width="16" height="16"><p class="bc" style="font-size:20px;line-height:normal">4.8</p></div>
+            <div style="display:flex;gap:2.2px;align-items:center;justify-content:center"><img src="assets/67801.svg" alt="" width="9" height="10"><p class="t10" style="white-space:nowrap">Play store</p></div>
+          </div>
+          <div style="transform:scaleY(-1) rotate(180deg)"><img src="assets/5313f.svg" alt="" width="16.006" height="44.902"></div>
+        </div>
+      </div>
+
+      <!-- Hero -->
+      <div class="abs hero">
+        <div class="abs hero-bg"></div>
+        <div class="abs hero-shape"><div class="hero-shape-inner"><img src="assets/56944.svg" alt=""></div></div>
+        <div class="abs hero-girl"><img src="assets/356ae.png" alt=""></div>
+        <img class="abs" src="assets/7bfef.svg" alt="" style="left:185px;top:123px;width:28px;height:28px">
+        <div class="abs masked" style="left:181.62px;top:123.48px;width:34.879px;height:43.298px;-webkit-mask-image:url(assets/bfacc.svg);mask-image:url(assets/bfacc.svg);-webkit-mask-size:28px 28px;mask-size:28px 28px;-webkit-mask-position:3.38px -0.479px;mask-position:3.38px -0.479px"><img src="assets/dec54.png" alt=""></div>
+        <div class="abs hero-title"><p class="bc" id="heroTitle">Become fluent with 24x7 AI English tutor</p></div>
+        <img class="abs" src="assets/1adb6.svg" alt="" style="left:298px;top:62px;width:36px;height:36px">
+        <div class="abs masked" style="left:289.93px;top:52.69px;width:48.414px;height:72.621px;-webkit-mask-image:url(assets/80372.svg);mask-image:url(assets/80372.svg);-webkit-mask-size:36px 36px;mask-size:36px 36px;-webkit-mask-position:8.069px 9.312px;mask-position:8.069px 9.312px"><img src="assets/9614b.png" alt=""></div>
+        <img class="abs" src="assets/ebbf3.svg" alt="" style="left:316px;top:129px;width:28px;height:28px">
+        <div class="abs masked" style="left:310.4px;top:129px;width:38.966px;height:52.113px;-webkit-mask-image:url(assets/634fc.svg);mask-image:url(assets/634fc.svg);-webkit-mask-size:28px 28px;mask-size:28px 28px;-webkit-mask-position:5.6px 0px;mask-position:5.6px 0px"><img src="assets/f431e.png" alt="" style="object-position:bottom"></div>
+      </div>
+
+      <!-- USPs -->
+      <div class="abs usps" id="usps">
+        <div class="stack">
+          <div class="flipY"><img src="assets/1b913.svg" alt="" width="326" height="132"></div>
+          <div class="usp-list">
+            <div class="usp-row">
+              <div class="usp-ico ico-speak"><div class="abs" style="left:7px;top:7px;width:18px;height:18px"><img src="assets/08362.svg" alt="" class="abs" style="left:4.17%;top:4.16%;width:93.01%;height:92.21%"></div></div>
+              <p>Unlimited AI speaking practice</p>
+            </div>
+            <div class="divider"><img src="assets/ec3c3.svg" alt="" class="abs" style="left:0;top:-1px;width:100%;height:1px"></div>
+            <div class="usp-row"><div class="usp-ico ico-zap"><img src="assets/70d81.svg" alt="" width="32" height="32"></div><p>Get feedback and corrections</p></div>
+            <div class="divider"><img src="assets/ec3c3.svg" alt="" class="abs" style="left:0;top:-1px;width:100%;height:1px"></div>
+            <div class="usp-row"><div class="usp-ico ico-trophy"><img src="assets/3dcf7.svg" alt="" width="32" height="32"></div><p>Personalized English learning track</p></div>
+          </div>
+        </div>
+        <div class="stack proof">
+          <div class="flipY"><img src="assets/0f211.svg" alt="" width="298" height="33"></div>
+          <p><b style="color:var(--green)">92% learners</b> improve within 1 month</p>
+        </div>
+      </div>
+
+      <!-- Status bar -->
+      <div class="abs status">
+        <img src="assets/d07b3.svg" alt="" width="23.91" height="9.327">
+        <img src="assets/b7e81.svg" alt="" width="56.07" height="9.535">
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixed CTA -->
+  <div class="cta">
+    <div class="cta-inner">
+      <button class="btn" id="cta"><span id="ctaText">Pay ₹499 for 3 months</span><span id="ctaSub"></span></button>
+      <div class="cta-tag" id="ctaTag"><div class="dtag" id="ctaCoupon"><div class="shape"><div><img src="assets/775ea.svg" alt=""></div></div><p id="ctaOff">50% OFF</p></div></div>
+    </div>
+  </div>
+</div>
+
+<aside class="ctrl" id="ctrl">
+  <div class="ctrl-head" id="ctrlHead">Prototype controls <span>▾</span></div>
+  <div class="ctrl-body">
+    <div>
+      <h4>Market</h4>
+      <label class="sw">International market <input type="checkbox" autocomplete="off" id="tIntl"></label>
+    </div>
+    <div id="planCountWrap">
+      <h4>Subscription plans</h4>
+      <div class="seg" id="planCount">
+        <button data-n="2" class="on">2 plans</button>
+        <button data-n="3">3 plans</button>
+      </div>
+    </div>
+    <div>
+      <h4>Copy</h4>
+      <label class="sw">Plan-based hero title <input type="checkbox" autocomplete="off" id="tTitle"></label>
+    </div>
+    <div>
+      <h4>Pay button</h4>
+      <label class="sw">White Pay button text <input type="checkbox" autocomplete="off" id="tCtaWhite"></label>
+    </div>
+    <div>
+      <h4>Microanimations</h4>
+      <label class="sw">Coupon wiggle on plan card <input type="checkbox" autocomplete="off" id="tCoupon" checked></label>
+      <label class="sw">Coupon wiggle on Pay button <input type="checkbox" autocomplete="off" id="tCtaCoupon" checked></label>
+      <label class="sw">Pay button bump + shine <input type="checkbox" autocomplete="off" id="tPay" checked></label>
+      <label class="sw">USP icons animation <input type="checkbox" autocomplete="off" id="tUsp" checked></label>
+      <label class="sw">Repeat USP animation <input type="checkbox" autocomplete="off" id="tUspLoop"></label>
+      <div class="slider" id="uspSlider"><small style="color:var(--grey);white-space:nowrap">Loop every</small><input type="range" id="uspDelay" min="1" max="15" step="0.5" value="5"><output id="uspDelayOut">5s</output></div>
+    </div>
+    <div>
+      <h4>Green outline on select</h4>
+      <label class="opt"><input type="radio" autocomplete="off" name="outline" value="trace"><span><b>1. Trace</b><small>A line draws around the card, then a soft glow</small></span></label>
+      <label class="opt"><input type="radio" autocomplete="off" name="outline" value="pulse"><span><b>2. Glow pulse</b><small>Halo swells out and settles into the outline</small></span></label>
+      <label class="opt"><input type="radio" autocomplete="off" name="outline" value="sweep" checked><span><b>3. Comet sweep</b><small>A bright highlight runs once around the border</small></span></label>
+      <label class="opt"><input type="radio" autocomplete="off" name="outline" value="pop"><span><b>4. Pop</b><small>Card springs up as the outline flashes in</small></span></label>
+      <label class="opt"><input type="radio" autocomplete="off" name="outline" value="ripple"><span><b>5. Ripple</b><small>Two rings expand outward and fade</small></span></label>
+    </div>
+    <label class="sw">Loop outline every 4s <input type="checkbox" autocomplete="off" id="tOutlineLoop" checked></label>
+    <button class="replay" id="replay">↻ Replay on selected plan</button>
+  </div>
+</aside>
+
+<script>
+  const body = document.body;
+  const allPlans = () => [...document.querySelectorAll('.plan')].filter(p => getComputedStyle(p).display !== 'none');
+  const ctaText = document.getElementById('ctaText');
+  const ctaSub = document.getElementById('ctaSub');
+  const ctaTag = document.getElementById('ctaTag');
+  const ctaOff = document.getElementById('ctaOff');
+  const ctaCoupon = document.getElementById('ctaCoupon');
+  const btn = document.getElementById('cta');
+
+  function restart(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+  function play(plan, ctaChanged){
+    restart(plan, 'animate');
+    if (typeof startOutlineLoop === 'function') startOutlineLoop();
+    if (plan.dataset.off) {
+      const c = plan.querySelector('.dtag, .pill');
+      if (c) restart(c, 'stamp');
+      restart(ctaCoupon, 'stamp');
+    }
+    restart(btn, 'bump');
+  }
+
+  function select(plan, force){
+    if (plan.classList.contains('selected') && !force) return;
+    document.querySelectorAll('.plan').forEach(p => {
+      const on = p === plan;
+      p.classList.toggle('selected', on);
+      if (!on) p.classList.remove('animate');
+      p.setAttribute('aria-checked', on);
+      p.tabIndex = on ? 0 : -1;
+    });
+    ctaText.classList.add('swap');
+    const sub = plan.dataset.ctaSub || '';
+    if (sub) ctaSub.textContent = sub;
+    ctaSub.classList.toggle('show', !!sub);
+    setTimeout(() => { ctaText.textContent = plan.dataset.cta; ctaText.classList.remove('swap'); }, 180);
+    if (plan.dataset.off) ctaOff.textContent = plan.dataset.off;
+    ctaTag.classList.toggle('hide', !plan.dataset.off);
+    updateTitle();
+    play(plan);
+  }
+
+  document.querySelectorAll('.plan').forEach(p => {
+    p.addEventListener('click', () => select(p));
+    p.addEventListener('keydown', e => {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); select(p); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const list = allPlans();
+        const n = list[(list.indexOf(p) + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length];
+        n.focus(); select(n);
+      }
+    });
+  });
+
+  // Controller
+  document.getElementById('ctrlHead').onclick = () => document.getElementById('ctrl').classList.toggle('collapsed');
+  document.getElementById('tCoupon').onchange = e => body.dataset.coupon = e.target.checked ? 'on' : 'off';
+  document.getElementById('tCtaCoupon').onchange = e => body.dataset.ctacoupon = e.target.checked ? 'on' : 'off';
+  document.getElementById('tCtaWhite').onchange = e => body.dataset.ctawhite = e.target.checked ? 'on' : 'off';
+  document.getElementById('tPay').onchange = e => body.dataset.pay = e.target.checked ? 'on' : 'off';
+  document.querySelectorAll('input[name=outline]').forEach(r => r.onchange = () => {
+    body.dataset.outline = r.value;
+    const sel = document.querySelector('.plan.selected');
+    if (sel) restart(sel, 'animate');   // preview the new style right away
+  });
+  document.getElementById('replay').onclick = () => {
+    const sel = document.querySelector('.plan.selected');
+    if (sel) play(sel);
+  };
+  document.querySelectorAll('#planCount button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#planCount button').forEach(x => x.classList.toggle('on', x === b));
+    body.dataset.plans = b.dataset.n;
+    const sel = document.querySelector('.plan.selected');
+    if (!sel || getComputedStyle(sel).display === 'none') select(allPlans().find(p => p.dataset.off) || allPlans()[0], true);
+  });
+
+  const visibleIn = g => [...g.querySelectorAll('.plan')].filter(p => getComputedStyle(p).display !== 'none');
+  // International market toggle: swaps in the $ plan cards
+  const tIntl = document.getElementById('tIntl');
+  tIntl.onchange = () => {
+    body.dataset.market = tIntl.checked ? 'intl' : 'in';
+    const group = document.querySelector(tIntl.checked ? '.plans-intl' : '.plans-in');
+    const target = tIntl.checked ? visibleIn(group).find(p => p.dataset.off) : [...group.querySelectorAll('.plan')].find(p => p.dataset.off === '50% OFF');
+    select(target, true);
+  };
+
+  // Outline animation repeats on the selected plan every 4s
+  const OUTLINE_LOOP_MS = 4000;
+  let outlineTimer = null;
+  function startOutlineLoop(){
+    clearInterval(outlineTimer); outlineTimer = null;
+    if (!document.getElementById('tOutlineLoop').checked) return;
+    outlineTimer = setInterval(() => {
+      const sel = document.querySelector('.plan.selected');
+      if (sel && getComputedStyle(sel).display !== 'none') restart(sel, 'animate');
+    }, OUTLINE_LOOP_MS);
+  }
+  document.getElementById('tOutlineLoop').onchange = startOutlineLoop;
+  window.addEventListener('load', () => setTimeout(() => { restart(document.querySelector('.plan.selected'), 'animate'); startOutlineLoop(); }, 300));
+
+  // Hero title copy follows the selected plan when the toggle is on
+  const heroTitle = document.getElementById('heroTitle');
+  const DEFAULT_TITLE = heroTitle.textContent;
+  const tTitle = document.getElementById('tTitle');
+  function updateTitle(){
+    const sel = document.querySelector('.plan.selected');
+    const next = (tTitle.checked && sel && sel.dataset.title) || DEFAULT_TITLE;
+    if (heroTitle.textContent === next) return;
+    heroTitle.classList.add('swap');
+    setTimeout(() => { heroTitle.textContent = next; heroTitle.classList.remove('swap'); }, 200);
+  }
+  tTitle.onchange = updateTitle;
+
+  // USP icons: play once, then repeat every N seconds
+  const usps = document.getElementById('usps');
+  const tUsp = document.getElementById('tUsp'), uspDelay = document.getElementById('uspDelay'), uspOut = document.getElementById('uspDelayOut');
+  const tUspLoop = document.getElementById('tUspLoop');
+  let uspTimer = null;
+  function playUsp(){ restart(usps, 'play'); }
+  function scheduleUsp(){
+    clearInterval(uspTimer); uspTimer = null;
+    document.getElementById('uspSlider').classList.toggle('disabled', !tUsp.checked || !tUspLoop.checked);
+    document.getElementById('tUspLoop').closest('.sw').style.opacity = tUsp.checked ? 1 : .4;
+    if (!tUsp.checked) { usps.classList.remove('play'); return; }
+    playUsp();
+    if (tUspLoop.checked) uspTimer = setInterval(playUsp, parseFloat(uspDelay.value) * 1000);
+  }
+  tUsp.onchange = scheduleUsp;
+  tUspLoop.onchange = scheduleUsp;
+  uspDelay.oninput = () => { uspOut.textContent = uspDelay.value + 's'; };
+  uspDelay.onchange = scheduleUsp;
+  // Plays once as the page finishes loading
+  window.addEventListener('load', () => setTimeout(scheduleUsp, 300));
+</script>
+</body>
+</html>

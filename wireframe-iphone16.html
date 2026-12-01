@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment Wireframe – iPhone 16</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* iPhone 16: 393 x 852 pt, Dynamic Island, 59pt top safe area, 34pt home indicator */
+  :root{
+    --w:393px; --h:852px; --safe-top:59px; --safe-bottom:34px;
+    --ink:#1f2330; --line:#9aa0ad; --fill:#e9ebef; --fill2:#dfe2e8; --page:#f6f7f9; --note:#6b7280; --mark:#ff5a5f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#2a2d36;font-family:'Onest',system-ui,sans-serif;color:var(--ink);display:flex;justify-content:center;align-items:flex-start;gap:48px;padding:40px 24px;flex-wrap:wrap}
+  /* Height ruler, outside the mockup on its left (aligned to the screen, 12px bezel) */
+  .ruler{position:relative;width:190px;height:var(--h);margin-top:12px;margin-right:-26px;flex:none}
+  .rl{position:absolute;display:flex;align-items:center;gap:8px}
+  .rl.main{right:62px}
+  .rl.inner{right:4px}
+  .rl .br{align-self:stretch;width:8px;border:1.5px solid #9aa0ad;border-right:0}
+  .rl.inner .br{width:6px;border-color:#ff7a7f}
+  .rl .tx{text-align:right;font-size:11px;color:#b9bfcc;line-height:1.25;white-space:nowrap}
+  .rl .tx b{display:block;color:#fff;font-size:12px}
+  .rl.inner .tx{font-size:9.5px;color:#ff9a9e}
+  .rl.inner .tx b{color:#ff7a7f;font-size:11px}
+  @media (max-width:900px){ .ruler{display:none} }
+
+  /* Device */
+  .device{position:relative;width:calc(var(--w) + 24px);height:calc(var(--h) + 24px);padding:12px;border-radius:64px;background:#111318;
+    box-shadow:0 0 0 2px #3a3e4a, 0 30px 80px rgba(0,0,0,.5);flex:none}
+  .screen{position:relative;width:var(--w);height:var(--h);border-radius:52px;overflow:hidden;background:var(--page)}
+  .scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+  .scroll::-webkit-scrollbar{display:none}
+
+  /* Status bar + Dynamic Island */
+  .status{position:absolute;top:0;left:0;right:0;height:var(--safe-top);display:flex;justify-content:space-between;align-items:center;padding:0 34px 0 46px;
+    font-weight:700;font-size:16px;z-index:5;pointer-events:none}
+  .island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:125px;height:37px;border-radius:20px;background:#000;z-index:6}
+  .status .icons{display:flex;gap:6px;align-items:center}
+  .status .icons i{display:block;background:var(--ink);border-radius:2px}
+
+  /* Wireframe boxes */
+  .ph{position:relative;background:var(--fill);border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .ph svg.x{position:absolute;inset:0;width:100%;height:100%}
+  .ph svg.x line{stroke:var(--line);stroke-width:1}
+  .lbl{position:relative;z-index:1;background:var(--page);border:1px solid var(--line);border-radius:6px;padding:6px 10px;text-align:center;font-size:12px;line-height:1.35}
+  .lbl b{display:block;font-size:13px}
+  .lbl small{color:var(--note)}
+  .tag{position:absolute;left:8px;top:8px;z-index:2;background:var(--mark);color:#fff;font-weight:700;font-size:11px;border-radius:999px;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+
+  /* 1. Hero media: 4:3, full width (393 x 295) */
+  .hero{width:100%;aspect-ratio:4/3;border-left:0;border-right:0;border-top:0}
+
+  /* 2. Image section: 180px, full width */
+  .image{width:100%;height:180px;border-left:0;border-right:0;border-top:0}
+
+  /* 3. Plans */
+  .plans{height:240px;padding:20px 16px 24px;display:flex;flex-direction:column;gap:10px;position:relative;border-bottom:1.5px dashed var(--line)}
+  .dim{position:absolute;right:8px;top:8px;z-index:2;font-size:10px;font-weight:700;color:var(--note);background:var(--page);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+  .plans .tag{top:14px;left:8px}
+  .sec-title{height:14px;width:46%;border-radius:4px;background:var(--fill2);margin:0 0 4px 24px}
+  .card{position:relative;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .2s, box-shadow .2s}
+  .card.sel{border:2px solid var(--ink);box-shadow:0 0 0 3px rgba(31,35,48,.08)}
+  .card .txt{flex:1;display:flex;flex-direction:column;gap:7px}
+  .bar{height:10px;border-radius:4px;background:var(--fill2)}
+  .bar.t{height:14px;width:42%;background:#cfd3db}
+  .bar.m{width:70%}
+  .bar.s{width:55%;height:8px}
+  .pill{position:absolute;top:-10px;right:14px;height:20px;padding:0 10px;border-radius:999px;border:1.5px dashed var(--line);background:var(--page);font-size:10px;font-weight:700;color:var(--note);display:flex;align-items:center}
+  .radio{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center}
+  .card.sel .radio{background:var(--ink);border-color:var(--ink)}
+  .card.sel .radio::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+
+  /* spacer so content scrolls clear of the fixed CTA */
+  .spacer{height:137px}   /* 295 + 180 + 240 = 715; fills to 852 */
+
+  /* 4. Pay CTA: standard, fixed at the bottom */
+  .cta{position:absolute;left:0;right:0;bottom:0;height:106px;padding:16px 16px var(--safe-bottom);border-top:1.5px dashed var(--line);background:linear-gradient(to top,var(--page) 70%,rgba(246,247,249,0));z-index:4}
+  .cta .tag{top:-4px;left:8px}
+  .btn{height:56px;border-radius:14px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;letter-spacing:.2px}
+  .home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--ink);z-index:6}
+
+  /* Spec panel */
+  .spec{width:320px;color:#e6e8ee;font-size:13px;line-height:1.5}
+  .spec h1{font-size:20px;margin-bottom:4px;color:#fff}
+  .spec p.sub{color:#9aa0ad;margin-bottom:20px}
+  .spec ol{list-style:none;display:flex;flex-direction:column;gap:14px}
+  .spec li{display:flex;gap:12px}
+  .spec li span{flex:none;width:22px;height:22px;border-radius:50%;background:var(--mark);color:#fff;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .spec li b{color:#fff}
+  .spec .dim2{color:#9aa0ad;font-size:12px}
+  .spec .device-meta{margin-top:22px;padding-top:16px;border-top:1px solid #3a3e4a;color:#9aa0ad;font-size:12px}
+
+  @media (max-width:460px){ body{padding:16px} .device{transform:scale(.86);transform-origin:top center;margin-bottom:-120px} }
+</style>
+</head>
+<body>
+
+<div class="ruler" id="ruler" aria-hidden="true"></div>
+<div class="device">
+  <div class="screen">
+    <div class="island"></div>
+    <div class="status"><span>9:41</span><span class="icons"><i style="width:17px;height:11px"></i><i style="width:15px;height:11px"></i><i style="width:25px;height:12px;border-radius:3px"></i></span></div>
+
+    <div class="scroll">
+      <!-- 1. Hero: video or image, 4:3 -->
+      <div class="ph hero">
+        <svg class="x" preserveAspectRatio="none" viewBox="0 0 100 100"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></svg>
+        <span class="tag" style="top:calc(var(--safe-top) + 6px)">1</span>
+        <div class="lbl"><b>▶ Video / Image</b>4:3 · full width<br><small>plays under status bar</small></div>
+      </div>
+
+      <!-- 2. Image section: 200px tall, full width -->
+      <div class="ph image">
+        <svg class="x" preserveAspectRatio="none" viewBox="0 0 100 100"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></svg>
+        <span class="tag">2</span>
+        <div class="lbl"><b>Image</b>full width</div>
+      </div>
+
+      <!-- 3. Plans: two cards -->
+      <div class="plans" role="radiogroup" aria-label="Plans">
+        <span class="tag">3</span>
+        <div class="sec-title"></div>
+        <div class="card" role="radio" aria-checked="false" tabindex="0">
+          <div class="pill">TAG</div>
+          <div class="txt"><div class="bar t"></div><div class="bar m"></div><div class="bar s"></div></div>
+          <div class="radio"></div>
+        </div>
+        <div class="card sel" role="radio" aria-checked="true" tabindex="0">
+          <div class="pill">TAG</div>
+          <div class="txt"><div class="bar t"></div><div class="bar m"></div><div class="bar s"></div></div>
+          <div class="radio"></div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+    </div>
+
+    <!-- 4. Pay CTA: standard, fixed to the bottom above the home indicator -->
+    <div class="cta">
+      <span class="tag">4</span>
+      <div class="btn">Pay CTA</div>
+    </div>
+    <div class="home"></div>
+  </div>
+</div>
+
+<div class="spec">
+  <h1>Payment screen · wireframe</h1>
+  <p class="sub">iPhone 16 · 393 × 852 pt. The content scrolls; the Pay CTA stays fixed.</p>
+  <ol>
+    <li><span>1</span><div><b>Hero video or image</b><br>4:3 ratio, full width, edge to edge from the top (sits under the status bar).<div class="dim2">393 × 295 pt</div></div></li>
+    <li><span>2</span><div><b>Image section</b><br>Full width image, fixed height.<div class="dim2">393 × 180 pt</div></div></li>
+    <li><span>3</span><div><b>Cards</b><br>Two selectable plan cards, 20 pt top padding, 16 pt side margins, 10 pt gap between cards. Tap a card to select it.<div class="dim2">393 × 240 pt section · 361 pt wide cards</div></div></li>
+    <li><span>4</span><div><b>Pay CTA</b><br>Standard full-width button, fixed at the bottom above the home indicator.<div class="dim2">393 × 106 pt area · button 361 × 56 pt · 16 pt margins · 34 pt bottom safe area</div></div></li>
+  </ol>
+  <div class="device-meta">Safe areas: 59 pt top (Dynamic Island), 34 pt bottom (home indicator).</div>
+</div>
+
+<script>
+  // Plan cards are selectable so the wireframe can be clicked through
+  const cards = [...document.querySelectorAll('.card')];
+  cards.forEach(c => {
+    const pick = () => cards.forEach(x => { x.classList.toggle('sel', x === c); x.setAttribute('aria-checked', x === c); });
+    c.addEventListener('click', pick);
+    c.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pick(); } });
+  });
+/* Dimension ruler drawn outside the wireframe, on its left. Items are measured live from the wireframe screen. */
+function buildRuler(ruler, screen, items){
+  ruler.innerHTML = '';
+  const s = screen.getBoundingClientRect();
+  const k = s.height / screen.offsetHeight || 1;   // screen px per pt (1 unless the page is zoomed)
+  for (const it of items){
+    const [a, b] = it.span(sel => { const r = screen.querySelector(sel).getBoundingClientRect(); return { top:(r.top - s.top)/k, bottom:(r.bottom - s.top)/k }; }, screen);
+    const h = Math.round(b - a);
+    if (h <= 0) continue;
+    const el = document.createElement('div');
+    el.className = 'rl ' + (it.inner ? 'inner' : 'main');
+    el.style.top = a + 'px'; el.style.height = (b - a) + 'px';
+    el.innerHTML = '<div class="tx"><b>' + h + ' pt</b>' + it.name + '</div><div class="br"></div>';
+    ruler.appendChild(el);
+  }
+}
+  const scr = document.querySelector('.screen');
+  function drawRuler(){
+    buildRuler(document.getElementById('ruler'), scr, [
+      { name:'Header · 4:3', span:m => [m('.hero').top, m('.hero').bottom] },
+      { name:'Image', span:m => [m('.image').top, m('.image').bottom] },
+      { name:'Cards', span:m => [m('.plans').top, m('.plans').bottom] },
+      { name:'Space', span:m => [m('.plans').bottom, m('.cta').top] },
+      { name:'Pay CTA area', span:m => [m('.cta').top, m('.cta').bottom] },
+      { name:'top pad', inner:true, span:m => { const t = m('.plans').top; return [t, t + parseFloat(getComputedStyle(document.querySelector('.plans')).paddingTop)]; } },
+      { name:'card gap', inner:true, span:m => { const c = [...document.querySelectorAll('.card')], st = scr.getBoundingClientRect().top; return [c[0].getBoundingClientRect().bottom - st, c[1].getBoundingClientRect().top - st]; } },
+      { name:'button', inner:true, span:m => [m('.btn').top, m('.btn').bottom] },
+    ]);
+  }
+  drawRuler(); window.addEventListener('resize', drawRuler); document.fonts && document.fonts.ready.then(drawRuler);
+</script>
+</body>
+</html>

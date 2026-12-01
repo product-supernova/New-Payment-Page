@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supernova Plans – Lavender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;700;900&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+  /* Figma 5369:7409 "Option 2a" – lavender theme */
+  :root{
+    --bg:#dcbafd; --ink:#12151e; --card:#eadafa; --cta-bar:#d5acfd; --grey:#8c94ae; --review:#12151e;
+    --love:#f6ecff; --accent:#12151e; --coupon:#ffc700; --comet:#9b5cff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#1b1424;font-family:'Onest',sans-serif;color:var(--ink);display:flex;justify-content:center;align-items:center;gap:56px;-webkit-font-smoothing:antialiased}
+  .bc{font-family:'Barlow Condensed',sans-serif;font-weight:700}
+  .abs{position:absolute}
+  img{display:block;max-width:none}
+
+  /* iPhone 16 screen: 393 x 852 pt. The 360-wide design is scaled up 393/360 so it fills the width exactly. */
+  :root{--fit:1.0916667}
+  .phone{position:relative;width:393px;height:min(100vh,852px);background:#dcbafd;overflow:hidden;border-radius:55px;box-shadow:0 0 0 10px #111318,0 0 0 12px #3a3e4a,0 30px 80px rgba(0,0,0,.5)}
+  .content,.cta{zoom:var(--fit)}
+  .island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:125px;height:37px;border-radius:20px;background:#000;z-index:30;pointer-events:none}
+  @media (max-width:420px){ body{align-items:stretch} .phone{flex:none;width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none} :root{--fit:calc(100vw / 360px)} .island{display:none} }
+  .scroller{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+  .scroller::-webkit-scrollbar{display:none}
+  .content{position:relative;width:360px;height:1840px;margin:0 auto}
+
+  /* Optional radial gradient over the #DCBAFD base (40% opacity), fixed behind the scrolling content */
+  .phone::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(50% 50% at 50% 50%,rgba(150,103,248,.4) 0%,rgba(220,186,253,.4) 100%);transition:opacity .3s ease}
+  body[data-bggrad="off"] .phone::before{opacity:0}
+
+  /* Header option: illustration (headline + Nova + avatars) or video */
+  .hero-video{left:0;top:0;width:360px;height:270px;display:none;object-fit:cover;z-index:2}   /* 4:3, cropped to fill */
+  body[data-hero="video"] .hero-video{display:block}
+  body[data-hero="video"] .hero{visibility:hidden}
+  .hero-image{left:0;top:0;width:360px;height:270px;object-fit:cover;display:none;z-index:2}   /* 4:3 image header */
+  body[data-hero="image"] .hero-image{display:block}
+  body[data-hero="image"] .hero{visibility:hidden}
+
+  /* Status bar */
+  .status{left:-.93px;top:-.5px;width:360px;height:53px;display:flex;justify-content:center;align-items:center;gap:238.88px;z-index:3;padding-top:.8px}
+
+  /* Hero */
+  /* Section 1 (wireframe): image / video, 4:3 = 360 x 270 (393 x 295 pt) */
+  .hero{left:0;top:0;width:360px;height:270px;overflow:hidden}
+  .hero > *:not(.hero-bg){translate:0 26px}   /* centre the 217px illustration in the taller 4:3 section */
+  .hero-bg{left:0;top:0;width:360px;height:241px;background:transparent}
+  .hero-shape{left:-73.5px;top:10.2px;width:533.1px;height:198px;display:flex;align-items:center;justify-content:center}
+  .hero-shape-inner{flex:none;width:516.8px;height:140.5px;position:relative;transform:scaleX(-1) rotate(6.55deg) skewX(1.51deg)}
+  .hero-shape-inner img{position:absolute;inset:0;width:100%;height:100%}
+  .hero-girl{left:188px;top:62px;width:142px;height:309px;overflow:hidden}
+  .hero-girl img{position:absolute;height:109.64%;left:-29.53%;top:0;width:159%}
+  .hero-fade{display:none}   /* solid fade no longer matches the gradient; Nova already fades via mask */
+  .hero-title{left:41px;top:98px;width:180px}
+  .hero-brand{left:41px;top:85px;width:81px;height:8.338px;transition:opacity .25s ease}
+  body[data-brand="off"] .hero-brand{opacity:0}
+  .hero-title p{transform:none;width:180px;font-size:28px;line-height:normal;color:var(--ink)}
+  .masked{-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-mode:alpha;mask-mode:alpha}
+  .masked img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+  /* Nova Rive avatar – sits in the hero image's slot, head aligned to the static PNG.
+     The PNG stays visible until the rig has loaded (and if it fails to load). */
+  .nova-rive{left:180.8px;top:32.4px;width:159.4px;height:159.4px;opacity:0;transition:opacity .3s ease;
+    -webkit-mask-image:linear-gradient(#000 90%,transparent);mask-image:linear-gradient(#000 90%,transparent)}
+  .nova-rive canvas{width:100% !important;height:100% !important;display:block}
+  body.rive-ready .nova-rive{opacity:1}
+  body.rive-ready .hero-girl{visibility:hidden}
+
+  /* Heart in "Millions ❤ Supernova": heartbeat + looping ripple (2.4s cycle) */
+  .heart img{animation:heartbeat 2.4s ease-in-out infinite;transform-origin:50% 55%}
+  .heart .hr{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0;pointer-events:none;
+    transform-origin:50% 50%;animation:heartripple 2.4s cubic-bezier(.2,.6,.35,1) infinite}
+  .heart .hr+.hr{animation-delay:.35s}
+  @keyframes heartbeat{0%,100%{transform:scale(1)}8%{transform:scale(1.18)}16%{transform:scale(.96)}24%{transform:scale(1.1)}36%{transform:scale(1)}}
+  @keyframes heartripple{0%{opacity:0;transform:scale(.9)}6%{opacity:.8}60%,100%{opacity:0;transform:scale(1.8)}}
+  @media (prefers-reduced-motion: reduce){.heart img,.heart .hr{animation:none}}
+
+  /* Learner avatar flip */
+  .flip{perspective:240px;z-index:2}
+  .flip-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.34,1.45,.64,1)}
+  .flip .face{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+  .flip .face.back{transform:rotateY(180deg)}
+  .flip .face.ico{background:none;border-radius:0;padding:4%;object-fit:contain;box-shadow:none}   /* feature icons: transparent, no disc */
+  /* Idle microanimations per icon. Uses the individual rotate/scale/translate properties so the
+     card-flip transform (rotateY) on the face is left untouched. */
+  .flip .face[data-ico="book"]{animation:icoBook 2.6s ease-in-out infinite;transform-origin:50% 80%}
+  .flip .face[data-ico="doubt"]{animation:icoDoubt 2s ease-in-out infinite}
+  .flip .face[data-ico="mic"]{animation:icoMic 1.6s ease-in-out infinite}
+  .flip .face[data-ico="speaking"]{animation:icoSpeak 1.2s ease-in-out infinite;transform-origin:30% 70%}
+  @keyframes icoBook{0%,60%,100%{rotate:0deg}15%{rotate:-9deg}30%{rotate:7deg}45%{rotate:-3deg}}
+  @keyframes icoDoubt{0%,100%{translate:0 0}50%{translate:0 -2.5px}}
+  @keyframes icoMic{0%,100%{scale:1}50%{scale:1.14}}
+  @keyframes icoSpeak{0%,100%{scale:1;rotate:0deg}30%{scale:1.1;rotate:-4deg}60%{scale:1.03;rotate:2deg}}
+  @media (prefers-reduced-motion: reduce){.flip .face.ico{animation:none}}
+
+  /* Section 2 (wireframe): image, 270-435 = 360 x 165 (393 x 180 pt). Filled from the control panel upload. */
+  .stack{display:grid;grid-template:max-content/max-content}
+  .stack>*{grid-area:1/1}
+  .flipY{transform:scaleY(-1) rotate(180deg)}
+  .sec2-img{left:0;top:270px;width:360px;height:165px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .sec2-img img{width:100%;height:100%;object-fit:cover;display:none}
+  .sec2-img.has img{display:block}
+  .sec2-img .empty{width:calc(100% - 32px);height:calc(100% - 24px);border:1.5px dashed rgba(18,21,30,.25);border-radius:12px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:4px;color:rgba(18,21,30,.55);font-size:13px;text-align:center}
+  .sec2-img .empty small{font-size:11px;opacity:.8}
+  .sec2-img.has .empty{display:none}
+
+  /* Plans */
+  /* Section 3 (wireframe): plan cards, 435-655 (393 x 240 pt) */
+  .plans{left:19px;top:445px;width:320px;display:flex;flex-direction:column;gap:-1px}
+  .plans>.plan+.plan{margin-top:-1px} /* card-to-card visible gap = 8px (Figma) */
+  .plan{position:relative;height:95px;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+  .plan-card{position:absolute;left:0;top:9px;width:320px;height:86px;background:var(--card);border-radius:20px;
+    border:1.5px solid #fff;display:flex;align-items:center;justify-content:space-between;padding:0 11px 0 13px;overflow:hidden;
+    transition:border-color .25s ease, box-shadow .25s ease, transform .15s ease}
+  .plan.selected .plan-card{border:1.5px solid var(--accent);padding-left:12.5px;padding-right:10.5px;box-shadow:0 4px 8px rgba(23,31,41,.06)}
+  .plan:active .plan-card{transform:scale(.985)}
+  .plan:focus-visible .plan-card{box-shadow:0 0 0 3px rgba(18,21,30,.25)}
+  .details{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+  .plan-name{font-weight:700;font-size:14px;line-height:normal}
+  .price-row{display:flex;height:26px;align-items:center;gap:8px}
+  .p1-price{display:flex;font-weight:700;align-items:flex-start}
+  .p1-price .rs{font-size:14px;line-height:20px}
+  .p1-price .amt{font-size:20px;letter-spacing:.4px;line-height:normal}
+  .strike{font-size:14px;width:39px;height:30px;display:flex;align-items:center;text-decoration:line-through}
+  .sub{font-size:12px;line-height:normal}
+  .p2-price{display:flex;gap:2px;align-items:center}
+  .p2-price .num{display:flex;gap:2px;font-weight:700;align-items:flex-start}
+  .p2-price .num .rs{font-size:14px;line-height:20px}
+  .p2-price .num .amt{font-size:24px;line-height:normal}
+  .p2-price .days{font-size:14px;width:67px;height:30px;display:flex;align-items:center}
+
+  /* Check (selected only) */
+  .check{width:20px;height:20px;border-radius:29.7px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex:none;
+    opacity:0;transform:scale(.4);transition:opacity .2s ease, transform .35s cubic-bezier(.34,1.56,.64,1)}
+  .check img{width:9.3px;height:9px}
+  .plan.selected .check{opacity:1;transform:scale(1)}
+
+  /* Autopay tag (selected only) */
+  .tag{position:absolute;top:0;left:calc(50% + 101px);transform:translateX(-50%) scale(.6);opacity:0;height:20px;padding:3px 8px;border-radius:20px;gap:2px;
+    background:var(--accent);color:#fff;font-weight:700;font-size:12px;line-height:normal;white-space:nowrap;display:flex;align-items:center;
+    transition:opacity .25s ease, transform .35s cubic-bezier(.34,1.56,.64,1);z-index:2;pointer-events:none}
+  .plan.selected .tag{opacity:1;transform:translateX(-50%) scale(1)}
+  .loop{position:relative;width:12px;height:12px;flex:none}
+  .loop-in{position:absolute;inset:14.15% 16.67%}
+  .loop-in img{position:absolute;inset:-6.54% -7.03%;width:calc(100% + 14.06%);height:calc(100% + 13.08%);filter:brightness(0) invert(1)}
+  .plan.selected .loop{animation:loopspin .7s cubic-bezier(.45,0,.2,1) .15s}
+  @keyframes loopspin{to{transform:rotate(360deg)}}
+
+  /* Discount tag – yellow when selected, grey when not */
+  .dtag{--r:0deg;position:relative;width:79.114px;height:19.721px;flex:none;transform:rotate(var(--r))}
+  .dtag .shape{position:absolute;left:0;top:0;width:79.114px;height:19.721px;display:flex;align-items:center;justify-content:center}
+  .dtag .shape div{flex:none;width:19.64px;height:79.114px;position:relative;transform:rotate(-90deg) scaleY(-1) skewX(-.06deg);
+    background:var(--coupon);-webkit-mask:url(assets2/775ea.svg) center/100% 100% no-repeat;mask:url(assets2/775ea.svg) center/100% 100% no-repeat;transition:background-color .3s ease}
+  .plan:not(.selected) .dtag .shape div{background:var(--grey)}   /* unselected plan: coupon greyed out */
+  .plan:not(.selected) .dtag p{color:#fff}   /* ...with white text */
+  .plan-card{background:rgba(255,255,255,.3)}   /* ₹ plan cards: unselected 30% white */
+  .plan.selected .plan-card{background:rgba(255,255,255,.9)}   /* selected 90% white */
+  .dtag p{position:absolute;left:33.01px;top:calc(50% + .32px);transform:translate(-50%,-50%);width:54.02px;text-align:center;font-weight:700;font-size:12px;color:#1a1e2d;white-space:nowrap;line-height:normal}
+
+  /* ===== Outline animations (style chosen in the controller) ===== */
+  .fx{position:absolute;left:0;top:9px;width:320px;height:86px;border-radius:20px;pointer-events:none;z-index:1}
+  .trace{overflow:visible}
+  .trace rect{fill:none;stroke:var(--comet);stroke-width:2.5;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0}
+  .glow,.ring,.ring2,.sweep{opacity:0}
+  /* 1. Trace */
+  body[data-outline="trace"] .plan.animate .trace rect{animation:trace .7s cubic-bezier(.65,0,.35,1) forwards}
+  body[data-outline="trace"] .plan.animate .glow{animation:glow .9s ease-out .45s forwards}
+  @keyframes trace{0%{stroke-dashoffset:1;opacity:1}85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+  @keyframes glow{0%{opacity:1;box-shadow:0 0 0 0 rgba(155,92,255,.6)}100%{opacity:1;box-shadow:0 0 0 10px rgba(155,92,255,0)}}
+  /* 2. Glow pulse */
+  body[data-outline="pulse"] .plan.animate .glow{animation:pulse 1s ease-out forwards}
+  @keyframes pulse{0%{opacity:1;box-shadow:0 0 0 0 rgba(155,92,255,0),0 0 0 0 rgba(155,92,255,0)}
+    35%{opacity:1;box-shadow:0 0 0 3px rgba(155,92,255,.85),0 0 22px 4px rgba(155,92,255,.5)}
+    100%{opacity:1;box-shadow:0 0 0 0 rgba(155,92,255,0),0 0 0 0 rgba(155,92,255,0)}}
+  /* 3. Comet sweep */
+  @property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+  .sweep{padding:2px;background:conic-gradient(from var(--a),transparent 0 62%,rgba(155,92,255,.45) 75%,var(--comet) 90%,#fff 96%,transparent 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  body[data-outline="sweep"] .plan.animate .sweep{animation:sweep .9s cubic-bezier(.5,0,.3,1) forwards}
+  @keyframes sweep{0%{opacity:1;--a:0deg}85%{opacity:1}100%{opacity:0;--a:360deg}}
+  /* 4. Pop */
+  body[data-outline="pop"] .plan.animate .plan-card{animation:pop .55s cubic-bezier(.34,1.56,.64,1)}
+  body[data-outline="pop"] .plan.animate .glow{animation:popflash .55s ease-out forwards}
+  @keyframes pop{0%{transform:scale(.96)}55%{transform:scale(1.035)}100%{transform:scale(1)}}
+  @keyframes popflash{0%{opacity:1;box-shadow:inset 0 0 0 2px var(--comet),0 0 0 0 rgba(155,92,255,.6)}100%{opacity:0;box-shadow:inset 0 0 0 2px var(--comet),0 0 14px 2px rgba(155,92,255,0)}}
+  /* 5. Ripple */
+  .ring,.ring2{border:2px solid var(--accent)}
+  body[data-outline="ripple"] .plan.animate .ring{animation:ripple .8s ease-out forwards}
+  body[data-outline="ripple"] .plan.animate .ring2{animation:ripple .8s ease-out .18s forwards}
+  @keyframes ripple{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.06,1.22)}}
+
+  /* Coupon wiggle + Pay bump (toggled in the controller) */
+  body[data-couponfx="wiggle"][data-coupon="on"] .plan .dtag.stamp,
+  body[data-couponfx="wiggle"][data-ctacoupon="on"] #ctaCoupon.stamp{animation:wiggle .6s ease-in-out}
+  @keyframes wiggle{0%,100%{transform:rotate(var(--r))}15%{transform:rotate(calc(var(--r) - 9deg))}30%{transform:rotate(calc(var(--r) + 8deg))}
+    45%{transform:rotate(calc(var(--r) - 6deg))}60%{transform:rotate(calc(var(--r) + 4deg))}75%{transform:rotate(calc(var(--r) - 2deg))}}
+  .btn::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;transform:skewX(-20deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);opacity:0}
+  body[data-pay="on"] .btn.bump{animation:bump .45s cubic-bezier(.34,1.56,.64,1)}
+  body[data-pay="on"] .btn.bump::after{animation:shine .7s ease-out .1s}
+  @keyframes bump{0%{transform:scale(1)}35%{transform:scale(.96)}70%{transform:scale(1.025)}100%{transform:scale(1)}}
+  @keyframes shine{0%{left:-40%;opacity:1}100%{left:120%;opacity:1}}
+
+  /* Coupon confetti burst (alternative to wiggle) */
+  .confetti{position:absolute;left:0;top:0;width:5px;height:7px;border-radius:1px;pointer-events:none;z-index:4;will-change:transform,opacity}
+  body[data-couponfx="confetti"] .dtag.stamp{animation:couponpop .45s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes couponpop{0%{transform:rotate(var(--r)) scale(1)}40%{transform:rotate(var(--r)) scale(1.1)}100%{transform:rotate(var(--r)) scale(1)}}
+
+  /* Coupon on/off (controller): hides the discount coupons on the plan cards and above the Pay button */
+  body[data-coupons="off"] .plan .dtag,body[data-coupons="off"] #ctaTag{display:none}
+
+  /* Fade above the Pay button bar: same #DCBAFD, solid at the bottom, fading upward. Height set from the controller. */
+  .cta::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--ctafade,40px);pointer-events:none;
+    background:linear-gradient(to top,#dcbafd,rgba(220,186,253,0))}
+
+  /* ===== Wireframe view (same sections as wireframe-iphone16.html), drawn at native iPhone 16 size ===== */
+  .wf{position:absolute;inset:0;display:none;z-index:20;background:#f6f7f9;color:#1f2330;font-family:'Onest',sans-serif;--wl:#9aa0ad;--wf:#e9ebef;--wf2:#dfe2e8;--wn:#6b7280;--wm:#ff5a5f}
+  /* Wireframe phone, shown to the left of the design when "Show wireframe" is on */
+  .wf-phone{display:none;position:relative;flex:none;width:393px;height:min(100vh,852px);border-radius:55px;overflow:hidden;background:#f6f7f9;
+    box-shadow:0 0 0 10px #111318,0 0 0 12px #3a3e4a,0 30px 80px rgba(0,0,0,.5)}
+  .wf-wrap{display:none;align-items:flex-start;gap:22px;flex:none}
+  body[data-showwf="on"] .wf-wrap{display:flex}
+  body[data-showwf="on"] .wf-phone{display:block}
+  .wf-phone .wf{display:block}
+  @media (max-width:420px){ .wf-wrap{display:none !important} }
+  /* Height ruler left of the wireframe */
+  .wf-ruler{position:relative;width:190px;height:min(100vh,852px);flex:none}
+  .rl{position:absolute;display:flex;align-items:center;gap:8px}
+  .rl.main{right:62px}
+  .rl.inner{right:4px}
+  .rl .br{align-self:stretch;width:8px;border:1.5px solid #9aa0ad;border-right:0}
+  .rl.inner .br{width:6px;border-color:#ff7a7f}
+  .rl .tx{text-align:right;font-size:11px;color:#b9bfcc;line-height:1.25;white-space:nowrap;font-family:'Onest',sans-serif}
+  .rl .tx b{display:block;color:#fff;font-size:12px}
+  .rl.inner .tx{font-size:9.5px;color:#ff9a9e}
+  .rl.inner .tx b{color:#ff7a7f;font-size:11px}
+  .wf-scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+  .wf-scroll::-webkit-scrollbar{display:none}
+  .wf-status{position:absolute;top:0;left:0;right:0;height:59px;display:flex;justify-content:space-between;align-items:center;padding:0 34px 0 46px;font-weight:700;font-size:16px;z-index:3;pointer-events:none}
+  .wf-status i{display:inline-block;background:#1f2330;border-radius:2px;margin-left:6px}
+  .wf .ph{position:relative;background:var(--wf);border-bottom:1.5px dashed var(--wl);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .wf .ph svg.x{position:absolute;inset:0;width:100%;height:100%}
+  .wf .ph svg.x line{stroke:var(--wl);stroke-width:1}
+  .wf .lbl{position:relative;z-index:1;background:#f6f7f9;border:1px solid var(--wl);border-radius:6px;padding:6px 10px;text-align:center;font-size:12px;line-height:1.35}
+  .wf .lbl b{display:block;font-size:13px}
+  .wf .lbl small{color:var(--wn)}
+  .wf .num{position:absolute;left:8px;top:8px;z-index:2;background:var(--wm);color:#fff;font-weight:700;font-size:11px;border-radius:999px;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+  .wf .hero{position:relative;left:auto;top:auto;width:100%;height:auto;aspect-ratio:4/3}
+  .wf .hero{visibility:visible !important}
+  .wf .hero > *{translate:none}   /* keep the design header rules out of the wireframe */
+  .wf .image{width:100%;height:180px}
+  .wf .plans-wf{height:240px;padding:20px 16px 24px;display:flex;flex-direction:column;gap:10px;position:relative;border-bottom:1.5px dashed var(--wl)}
+  .wf .dim{position:absolute;right:8px;top:8px;z-index:2;font-size:10px;font-weight:700;color:var(--wn);background:#f6f7f9;border:1px solid var(--wl);border-radius:999px;padding:2px 8px}
+  .wf .plans-wf .num{top:14px}
+  .wf .sec-title{height:14px;width:46%;border-radius:4px;background:var(--wf2);margin:0 0 4px 24px}
+  .wf .card{position:relative;border:1.5px solid var(--wl);border-radius:14px;background:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .2s, box-shadow .2s}
+  .wf .card.sel{border:2px solid #1f2330;box-shadow:0 0 0 3px rgba(31,35,48,.08)}
+  .wf .card .txt{flex:1;display:flex;flex-direction:column;gap:7px}
+  .wf .bar{height:10px;border-radius:4px;background:var(--wf2)}
+  .wf .bar.t{height:14px;width:42%;background:#cfd3db}
+  .wf .bar.m{width:70%}
+  .wf .bar.s{width:55%;height:8px}
+  .wf .pill{position:absolute;top:-10px;right:14px;height:20px;padding:0 10px;border-radius:999px;border:1.5px dashed var(--wl);background:#f6f7f9;font-size:10px;font-weight:700;color:var(--wn);display:flex;align-items:center}
+  .wf .radio-wf{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--wl);flex:none;display:flex;align-items:center;justify-content:center}
+  .wf .card.sel .radio-wf{background:#1f2330;border-color:#1f2330}
+  .wf .card.sel .radio-wf::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+  .wf .spacer{height:137px}
+  .wf .cta-wf{position:absolute;left:0;right:0;bottom:0;height:106px;padding:16px 16px 34px;border-top:1.5px dashed var(--wl);background:linear-gradient(to top,#f6f7f9 70%,rgba(246,247,249,0));z-index:4}
+  .wf .cta-wf .num{top:-4px}
+  .wf .btn-wf{height:56px;border-radius:14px;background:#1f2330;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
+  .wf .home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#1f2330;z-index:6}
+
+  /* Hero title swap */
+  .hero-title p{transition:opacity .2s ease, transform .2s ease}
+  .hero-title p.swap{opacity:0;transform:translateY(6px)}
+
+  /* Accent colour: Pay button + selected card outline (controller) */
+  body[data-accent="violet"]{--accent:#6b45f4}
+  body[data-accent="black"] .hero-title p{color:#5f4cf5}   /* Black theme: violet headline */
+  body[data-accent="violet"] .btn{background:#6b45f4}   /* flat violet fill */
+  body[data-accent="violet"][data-darkpay="on"] .btn{background:var(--ink)}   /* dark Pay button toggle */
+  .sub,.isub{color:rgba(18,21,30,.7)}   /* plan sub-lines: dark text 70% */
+  .btn{transition:background-color .3s ease}
+  .check,.tag{transition-property:opacity,transform,background-color}
+  .swatch{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(255,255,255,.35)}
+
+  /* 3-plan option */
+  .annual{display:none}
+  body[data-plans="3"] .annual{display:block}
+  /* make room for the third plan */
+  .reviews{transition:top .3s ease}
+  body[data-plans="3"][data-market="in"] .reviews{top:759px}
+  body[data-plans="3"][data-market="in"] .content{height:1940px}
+
+  /* ===== International market plans (Figma 5437:8891) ===== */
+  .plans-intl{left:19px;top:445px;width:320px;display:none;flex-direction:column;gap:0}
+  body[data-market="intl"] .plans-in{display:none}
+  body[data-market="intl"] .plans-intl{display:flex}
+  body[data-market="intl"] .reviews{top:724px}
+  body[data-market="intl"] .content{height:1899px}
+  .plan.intl{height:124px}
+  .plan.intl .fx{top:4px;height:112px}
+  /* Card = 24px trial band (top border) + 80px body. Unselected: white band, violet trial text. Selected: accent band, white text. */
+  /* The band colour fills the card; the body is a rounded panel inside it, so the band/body corners are rounded too.
+     Opaque equivalents of the Figma whites over #DCBAFD: white 80% = #F8F1FF, white 60% = #F1E3FE. */
+  .plan.intl .icard{--band:#f8f1ff;--body:#e7cffe;top:4px;bottom:auto;height:112px;opacity:1;filter:none;
+    background:var(--band);background-clip:padding-box;border:solid var(--band);border-width:24px 1.5px 1.5px;border-radius:20px;
+    padding:0;display:block;box-shadow:none;transition:background-color .3s ease, border-color .3s ease, transform .15s ease}
+  .plan.intl.selected .icard{--band:var(--accent);--body:#fcf8ff;padding:0}
+  .ibody{height:100%;border-radius:18.5px;background:var(--body);padding:8px 8px 8px 12px;display:flex;gap:8px;align-items:flex-start;
+    transition:background-color .3s ease}
+  .plan.intl.selected .ibody{padding-bottom:12px}
+  .trial-band{position:absolute;left:14px;top:4px;height:24px;display:flex;align-items:center;color:rgba(127,90,246,.7);font-weight:700;font-size:12px;line-height:normal;
+    white-space:nowrap;transition:color .3s ease;z-index:2;pointer-events:none}
+  .plan.intl.selected .trial-band{color:#fff}
+
+  /* Card style "Tag" (any theme; tag colours follow the theme colour): no top band, 2px outline all round, trial copy as a violet tag on the card's top edge */
+  /* Top band style, detail line hidden: compact cards so both fit section 3 (220 = 240 pt) */
+  body[data-cardstyle="band"][data-detail="off"] .plan.intl{height:104px}
+  body[data-cardstyle="band"][data-detail="off"] .plan.intl .icard{height:100px}
+  body[data-cardstyle="band"][data-detail="off"] .plan.intl .fx{height:100px}
+  body[data-cardstyle="band"][data-detail="off"][data-market="intl"] .reviews{top:677px}
+  body[data-cardstyle="band"][data-detail="off"][data-market="intl"] .content{height:1852px}
+  body[data-cardstyle="tag"] .plans-intl{gap:12px}
+  body[data-cardstyle="tag"] .plan.intl{height:100px}
+  body[data-cardstyle="tag"] .plan.intl .icard{top:10px;height:90px;border-width:1.5px}
+  body[data-cardstyle="tag"] .plan.intl .fx{top:10px;height:90px}
+  body[data-cardstyle="tag"] .trial-band,body[data-cardstyle="tag"] .plan.intl.selected .trial-band{top:0;left:auto;right:12px;height:20px;padding:0 8px;border-radius:20px;background:var(--accent);color:#fff}
+  body[data-cardstyle="tag"] .plan.intl:not(.selected) .trial-band{background:#fff;color:color-mix(in srgb,var(--accent) 70%,transparent)}   /* unselected tag: white, theme colour text 70% */
+  body[data-cardstyle="tag"][data-market="intl"] .reviews{top:688px}
+  body[data-cardstyle="tag"][data-market="intl"] .content{height:1863px}
+
+  /* Card style "Inline tag": no top band, 2px outline, trial tag sits next to the plan name */
+  .trial-inline{display:none;height:20px;padding:0 8px;border-radius:20px;align-items:center;font-weight:700;font-size:12px;line-height:normal;white-space:nowrap;
+    background:#fff;color:color-mix(in srgb,var(--accent) 70%,transparent);transition:background-color .3s ease,color .3s ease}
+  .plan.intl.selected .trial-inline{background:var(--accent);color:#fff}
+  /* Unselected card: free trial tag greyed out, same as the unselected coupon (#8C94AE fill, dark text) */
+  body[data-cardstyle="tag"] .plan.intl:not(.selected) .trial-band,
+  .plan.intl:not(.selected) .trial-inline{background:var(--grey);color:#fff}
+  body[data-cardstyle="inline"] .trial-inline{display:flex}
+  body[data-cardstyle="inline"] .trial-band{display:none}
+  body[data-cardstyle="inline"] .plans-intl{gap:12px}
+  body[data-cardstyle="inline"] .plan.intl{height:90px}
+  body[data-cardstyle="inline"] .plan.intl .icard{top:0;height:90px;border-width:1.5px}
+  body[data-cardstyle="inline"] .plan.intl .fx{top:0;height:90px}
+  body[data-cardstyle="inline"][data-market="intl"] .reviews{top:668px}
+  body[data-cardstyle="inline"][data-market="intl"] .content{height:1843px}
+  .radio{order:3;margin-left:auto;align-self:center;flex:none;width:20px;height:20px;margin-top:0;border-radius:30px;border:1.5px solid #fff;background:transparent;display:flex;align-items:center;justify-content:center;
+    transition:background-color .25s ease}
+  .radio img{width:9.3px;height:9px;opacity:0;transform:scale(.4);transition:opacity .2s ease, transform .35s cubic-bezier(.34,1.56,.64,1)}
+  .plan.intl.selected .radio{background:var(--accent);border-color:var(--accent)}
+  .plan.intl.selected .radio img{opacity:1;transform:scale(1)}
+  .idetails{display:flex;flex-direction:column;gap:4px;align-items:flex-start;width:188px;flex:none;color:var(--ink)}
+  .iname{font-weight:700;font-size:16px;letter-spacing:.16px;line-height:normal;white-space:nowrap}
+  .iname-row{display:flex;align-items:center;gap:8px}
+  .itoday,.ithen{font-size:12px;line-height:normal;white-space:nowrap}
+  .itoday b{font-weight:700}
+  .itoday{font-size:14px;margin-top:4px}   /* price line 14px, extra 4px under the plan name */
+  .plan.intl:not(.selected) .itoday{opacity:.8}   /* unselected: 80% opacity, no bold */
+  .plan.intl:not(.selected) .itoday b{font-weight:400}
+  .itoday{transition:opacity .3s ease}
+  body[data-detail="off"] .ithen{display:none}
+  body[data-detail="off"] .idetails{align-self:center}
+  .isub{font-size:12px;white-space:nowrap}
+  body[data-market="intl"] .cta-tag{display:none}   /* intl Pay button has no coupon (Figma 5401:8635) */
+
+  /* International Pay button (Figma 5401:8635): dark, yellow text, crown on free-trial plan */
+  body[data-market="intl"] .btn{color:var(--coupon)}
+  body[data-market="intl"]:not([data-accent="violet"][data-darkpay="off"]) .btn{background:var(--ink)}
+  body[data-market="intl"][data-accent="violet"][data-darkpay="off"] .btn{color:#fff}   /* white text on the violet fill */
+  .cta-main{display:flex !important;align-items:center;gap:4px}
+  #ctaIcon{width:20px;height:20px;display:none}
+  .btn.has-icon #ctaIcon{display:block}
+
+  /* ===== Controller panel ===== */
+  .ctrl{position:fixed;top:20px;right:20px;width:270px;max-height:calc(100vh - 40px);overflow-y:auto;background:#1b1f2b;border:1px solid #2e3446;border-radius:14px;
+    box-shadow:0 20px 50px rgba(0,0,0,.45);font-size:13px;color:#d9deea;z-index:100}
+  .ctrl-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;cursor:pointer;font-weight:700;color:#fff;user-select:none}
+  .ctrl-head span{color:var(--grey);font-weight:400;transition:transform .2s}
+  .ctrl.collapsed .ctrl-body{display:none}
+  .ctrl.collapsed .ctrl-head span{transform:rotate(-90deg)}
+  .ctrl-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:14px}
+  .ctrl h4{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--grey);margin-bottom:8px;font-weight:700}
+  .sw{display:flex;justify-content:space-between;align-items:center;padding:6px 0;cursor:pointer}
+  .sw input{appearance:none;width:34px;height:20px;border-radius:20px;background:#3a4157;position:relative;cursor:pointer;transition:background .2s;flex:none}
+  .sw input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+  .sw input:checked{background:var(--comet)}
+  .sw input:checked::after{transform:translateX(14px)}
+  .opt{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+  .opt:hover{background:#232838}
+  .opt:has(input:checked){border-color:#5b3d8f;background:#251f35}
+  .opt input{accent-color:var(--comet);margin-top:2px}
+  .opt b{display:block;color:#fff;font-size:13px}
+  .opt small{color:var(--grey);font-size:11px}
+  .seg{display:flex;background:#12151e;border-radius:8px;padding:3px}
+  .seg button{flex:1;border:0;background:transparent;color:#c3c9d9;font:inherit;padding:7px 0;border-radius:6px;cursor:pointer}
+  .seg button.on{background:#23293b;color:#fff;font-weight:700}
+  .replay{border:1px solid #3a4157;background:transparent;color:#fff;font:inherit;padding:8px;border-radius:8px;cursor:pointer}
+  .replay:hover{border-color:var(--comet)}
+  .sec{border-top:1px solid #2e3446;padding-top:12px}
+  .ctrl-body > .sec:first-child{border-top:0;padding-top:0}
+  .sec > summary{font-size:12px;color:#fff;letter-spacing:.4px}
+  .sec .sub{font-size:11px;color:var(--grey);margin:12px 0 6px;font-weight:500}
+  .sec > .sub:first-of-type{margin-top:2px}
+  .sec .coll{margin-top:12px;background:#171a24;border:1px solid #2a2f3e;border-radius:10px;padding:10px}
+  .coll summary{list-style:none;cursor:pointer;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--grey);font-weight:700;
+    display:flex;justify-content:space-between;align-items:center;padding:2px 0;user-select:none}
+  .coll summary::-webkit-details-marker{display:none}
+  .coll summary::after{content:"▾";transition:transform .2s;transform:rotate(-90deg)}
+  .coll[open] summary::after{transform:none}
+  .coll[open] summary{margin-bottom:8px}
+  .coll .grp{font-size:11px;color:#fff;font-weight:700;margin:10px 0 4px}
+  .coll label.tf{display:block;font-size:11px;color:var(--grey);margin:6px 0 3px}
+  .tin{width:100%;background:#12151e;color:#fff;border:1px solid #3a4157;border-radius:8px;padding:7px 8px;font:inherit;font-size:12px}
+  .tin:focus{outline:none;border-color:var(--comet)}
+  .slider{display:flex;align-items:center;gap:10px;padding:6px 0}
+  .slider input{flex:1;accent-color:var(--comet)}
+  .slider output{width:34px;text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+  .slider.disabled{opacity:.4;pointer-events:none}
+
+  /* Reviews */
+  .reviews{left:-1px;top:665px;width:362px;display:flex;flex-direction:column;gap:20px}
+  .sec5-img{width:360px;margin-left:1px}
+  .sec5-img img{display:block;width:100%;height:auto}
+  .rv-cards{display:flex;flex-direction:column;gap:32px;align-items:center}
+  .rv-list{width:324px;display:flex;flex-direction:column;gap:16px}
+  .rv{position:relative;width:100%;height:214.64px;background:var(--review);border-radius:24px;color:#fff}
+  .rv-in{position:absolute;left:6.3%;top:19.59px;width:87.4%;height:166.63px;display:flex;flex-direction:column;gap:13.058px}
+  .rv-top{display:flex;justify-content:space-between;align-items:flex-start}
+  .rv-date{font-size:9.793px;color:var(--grey);text-align:right;width:93.85px}
+  .rv-text{font-size:12px;height:81.61px;line-height:normal}
+  .rv-name{display:flex;gap:6.529px;align-items:center}
+  .avatar{width:22.851px;height:22.851px;border-radius:11.426px;background:#ffb2e0;display:flex;align-items:center;justify-content:center;flex:none}
+  .avatar .m{position:relative;overflow:hidden}
+  .avatar .m img{position:absolute}
+  .rv-name p{font-weight:700;font-size:13.058px}
+  .love{width:302px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;color:rgba(255,255,255,.3);white-space:nowrap}
+  .love-big{font-size:70px;line-height:78px;letter-spacing:1.4px}
+  .love-small{font-size:32px;line-height:28px;letter-spacing:.64px}
+
+  /* Fixed CTA */
+  .cta{position:absolute;left:0;right:0;bottom:0;background:#dcbafd;display:flex;flex-direction:column;align-items:center;padding:15px 0 32px;z-index:10}   /* wireframe CTA area: 393 x 106 pt */
+  .cta-inner{position:relative;width:320px;height:50px}
+  .btn{position:absolute;inset:0;background:var(--accent);border:0;border-radius:44px;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;cursor:pointer;
+    font-family:inherit;font-weight:700;font-size:16px;letter-spacing:.16px;color:#fff;overflow:hidden}
+  .btn:active{filter:brightness(1.2)}
+  .btn span{display:inline-block;transition:transform .25s ease, opacity .25s ease}
+  .btn span.swap{transform:translateY(8px);opacity:0}
+  .btn #ctaSub{display:block;font-weight:400;font-size:11px;letter-spacing:0;color:rgba(255,255,255,.75);line-height:normal;max-height:0;opacity:0;overflow:hidden;transition:max-height .25s ease, opacity .25s ease}
+  .btn #ctaSub.show{max-height:16px;opacity:1}
+  .cta-tag{position:absolute;left:22.68px;top:-10.06px;width:79.754px;height:22.47px;display:flex;align-items:center;justify-content:center;transition:opacity .25s ease, transform .3s ease;z-index:1}
+  .cta-tag .dtag{--r:-2deg}
+  .cta-tag.hide{opacity:0;transform:translateY(6px)}
+</style>
+</head>
+<body data-showwf="off" data-detail="off" data-coupons="on" data-cardstyle="inline" data-hero="image" data-bggrad="off" data-brand="off" data-ctacopy="fixed" data-darkpay="off" data-couponfx="confetti" data-accent="violet" data-outline="sweep" data-coupon="on" data-ctacoupon="on" data-pay="on" data-plans="2" data-market="in">
+<!-- Wireframe phone (left of the design; "Show wireframe" in the control panel) -->
+<div class="wf-wrap">
+<div class="wf-ruler" id="wfRuler" aria-hidden="true"></div>
+<div class="wf-phone" aria-label="Wireframe">
+  <div class="island" aria-hidden="true"></div>
+  <div class="wf" id="wf">
+    <div class="wf-status"><span>9:41</span><span><i style="width:17px;height:11px"></i><i style="width:15px;height:11px"></i><i style="width:25px;height:12px;border-radius:3px"></i></span></div>
+    <div class="wf-scroll">
+      <div class="ph hero"><svg class="x" preserveAspectRatio="none" viewBox="0 0 100 100"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></svg><span class="num" style="top:65px">1</span><div class="lbl"><b>▶ Video / Image</b>4:3 · full width</div></div>
+      <div class="ph image"><svg class="x" preserveAspectRatio="none" viewBox="0 0 100 100"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></svg><span class="num">2</span><div class="lbl"><b>Image</b>full width · uploaded</div></div>
+      <div class="plans-wf" role="radiogroup" aria-label="Plans (wireframe)">
+        <span class="num">3</span>
+        <div class="sec-title"></div>
+        <div class="card" role="radio" aria-checked="false" tabindex="0"><div class="pill">TAG</div><div class="txt"><div class="bar t"></div><div class="bar m"></div><div class="bar s"></div></div><div class="radio-wf"></div></div>
+        <div class="card sel" role="radio" aria-checked="true" tabindex="0"><div class="pill">TAG</div><div class="txt"><div class="bar t"></div><div class="bar m"></div><div class="bar s"></div></div><div class="radio-wf"></div></div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+    <div class="cta-wf"><span class="num">4</span><div class="btn-wf">Pay CTA</div></div>
+    <div class="home"></div>
+  </div>
+</div>
+</div>
+
+<div class="phone">
+  <div class="island" aria-hidden="true"></div>
+  <div class="scroller">
+    <div class="content">
+
+      <!-- Hero video option: full width (1080x652 -> 360x217), plays once from the start, no loop -->
+      <img class="abs hero-image" src="assets2/hero-image.webp" alt="Become fluent with 24x7 AI English tutor">
+      <video class="abs hero-video" id="heroVideo" src="assets2/video/teacher-hero.mp4" playsinline preload="auto"></video>
+
+      <!-- Hero -->
+      <div class="abs hero">
+        <div class="abs hero-bg"></div>
+        <div class="abs hero-shape"><div class="hero-shape-inner"><img src="assets2/wave-f0fc3.svg" alt=""></div></div>
+        <div class="abs hero-girl"><img src="assets2/356ae.png" alt=""></div>
+        <div class="abs nova-rive" id="novaRive"><canvas width="332" height="332"></canvas></div>
+        <div class="abs hero-fade"></div>
+        <!-- Learner avatars: flip to new faces every 5s, never showing the same face twice at once -->
+        <div class="abs flip" style="left:193px;top:173px;width:28px;height:28px"><div class="flip-in"><img class="face" alt=""><img class="face back" alt=""></div></div>
+        <div class="abs flip" style="left:302px;top:83px;width:36px;height:36px"><div class="flip-in"><img class="face" alt=""><img class="face back" alt=""></div></div>
+        <div class="abs flip" style="left:310px;top:159px;width:28px;height:28px"><div class="flip-in"><img class="face" alt=""><img class="face back" alt=""></div></div>
+        <img class="abs hero-brand" src="assets2/supernova-78079.svg" alt="Supernova" width="81" height="8.338">
+        <div class="abs hero-title"><p class="bc" id="heroTitle">Become fluent with 24x7 AI English tutor</p></div>
+      </div>
+
+      <!-- Section 2: image (upload in the control panel) -->
+      <div class="abs sec2-img has" id="sec2"><img id="sec2Img" src="assets2/section2-default.png" alt="Unlimited AI speaking practice, feedback and corrections, personalised learning track. #1 Education on App Store, 4.8 on Play Store"><div class="empty">Image section<small>Upload an image in the control panel · 393 × 180 pt</small></div></div>
+
+      <!-- Plans -->
+      <div class="abs plans plans-in" role="radiogroup" aria-label="Subscription plans">
+        <div class="plan annual" data-title="Make English a daily habit in 12 months" data-cta="Pay ₹1,199 for 12 months" data-off="60% OFF" role="radio" aria-checked="false" tabindex="-1">
+          <div class="plan-card">
+            <div class="details">
+              <p class="plan-name">12 months</p>
+              <div class="price-row">
+                <div class="p1-price"><span class="rs">₹</span><span class="amt">1,199</span></div>
+                <div class="strike" style="width:52px">₹2,999</div>
+                <div class="dtag"><div class="shape"><div></div></div><p>60% OFF</p></div>
+              </div>
+              <p class="sub" style="width:189px">One time payment of ₹1,199</p>
+            </div>
+            <div class="check"><img src="assets2/374d2.svg" alt=""></div>
+          </div>
+          <div class="fx glow"></div><div class="fx ring"></div><div class="fx ring2"></div><div class="fx sweep"></div>
+          <svg class="fx trace" viewBox="0 0 320 86" preserveAspectRatio="none"><rect x="1" y="1" width="318" height="84" rx="19" pathLength="1"/></svg>
+          <div class="tag">No Autopay</div>
+        </div>
+        <div class="plan selected" data-title="Make English a daily habit in 3 months" data-cta="Pay ₹499 for 3 months" data-off="50% OFF" role="radio" aria-checked="true" tabindex="0">
+          <div class="plan-card">
+            <div class="details">
+              <p class="plan-name">3 months</p>
+              <div class="price-row">
+                <div class="p1-price"><span class="rs">₹</span><span class="amt">499</span></div>
+                <div class="strike">₹899</div>
+                <div class="dtag"><div class="shape"><div></div></div><p>50% OFF</p></div>
+              </div>
+              <p class="sub" style="width:189px">One time payment of ₹499</p>
+            </div>
+            <div class="check"><img src="assets2/374d2.svg" alt=""></div>
+          </div>
+          <div class="fx glow"></div><div class="fx ring"></div><div class="fx ring2"></div><div class="fx sweep"></div>
+          <svg class="fx trace" viewBox="0 0 320 86" preserveAspectRatio="none"><rect x="1" y="1" width="318" height="84" rx="19" pathLength="1"/></svg>
+          <div class="tag">No Autopay</div>
+        </div>
+        <div class="plan" data-cta="Pay ₹9 for 3 days" data-cta-sub="Then ₹299/month. Cancel anytime" data-off="" role="radio" aria-checked="false" tabindex="-1">
+          <div class="plan-card">
+            <div class="details">
+              <p class="plan-name">Monthly</p>
+              <div class="price-row" style="gap:12px">
+                <div class="p2-price"><div class="num"><span class="rs">₹</span><span class="amt">9</span></div><div class="days">for 3 days</div></div>
+              </div>
+              <p class="sub" style="width:219px">Then ₹299/month. Cancel anytime</p>
+            </div>
+            <div class="check"><img src="assets2/374d2.svg" alt=""></div>
+          </div>
+          <div class="fx glow"></div><div class="fx ring"></div><div class="fx ring2"></div><div class="fx sweep"></div>
+          <svg class="fx trace" viewBox="0 0 320 86" preserveAspectRatio="none"><rect x="1" y="1" width="318" height="84" rx="19" pathLength="1"/></svg>
+          <div class="tag"><span class="loop"><span class="loop-in"><img src="assets/89acd.svg" alt=""></span></span>Autopay</div>
+        </div>
+      </div>
+
+      <!-- International market plans -->
+      <div class="abs plans-intl" role="radiogroup" aria-label="Subscription plans">
+        <div class="plan intl" data-cta="Start for FREE" data-cta-dyn="Start Free for 3 days" data-cta-icon="crown" data-off="" role="radio" aria-checked="false" tabindex="-1">
+          <div class="plan-card icard">
+            <div class="ibody">
+            <span class="radio"><img src="assets2/374d2.svg" alt=""></span>
+            <div class="idetails">
+              <div class="iname-row"><p class="iname">Monthly</p><span class="trial-inline">FREE TRIAL</span></div>
+              <p class="itoday">3 days free, then $9.99/month</p>
+              <p class="ithen">Then $9.99/month</p>
+            </div>
+            </div>
+          </div>
+          <div class="fx glow"></div><div class="fx ring"></div><div class="fx ring2"></div><div class="fx sweep"></div>
+          <svg class="fx trace" viewBox="0 0 320 106" preserveAspectRatio="none"><rect x="1" y="1" width="318" height="104" rx="19" pathLength="1"/></svg>
+          <div class="trial-band">FREE TRIAL</div>
+        </div>
+        <div class="plan intl selected" data-default data-cta="Start for FREE" data-cta-dyn="Start Free for 7 days" data-cta-icon="crown" data-off="50% OFF" role="radio" aria-checked="true" tabindex="0">
+          <div class="plan-card icard">
+            <div class="ibody">
+            <span class="radio"><img src="assets2/374d2.svg" alt=""></span>
+            <div class="idetails">
+              <div class="iname-row"><p class="iname">Yearly</p><span class="trial-inline">FREE TRIAL</span><div class="dtag"><div class="shape"><div></div></div><p>50% OFF</p></div></div>
+              <p class="itoday">7 days free, then $49.99/month</p>
+              <p class="ithen">Then $49.99/year, just $4.17/month</p>
+            </div>
+            </div>
+          </div>
+          <div class="fx glow"></div><div class="fx ring"></div><div class="fx ring2"></div><div class="fx sweep"></div>
+          <svg class="fx trace" viewBox="0 0 320 106" preserveAspectRatio="none"><rect x="1" y="1" width="318" height="104" rx="19" pathLength="1"/></svg>
+          <div class="trial-band">FREE TRIAL</div>
+        </div>
+      </div>
+
+      <!-- Customer reviews -->
+      <div class="abs reviews">
+        <div class="rv-cards">
+          <!-- Section 5: image (default = testimonials; upload in the control panel) -->
+          <div class="sec5-img" id="sec5"><img id="sec5Img" src="assets2/section5-default.png" alt="Millions love Supernova: 2 Crore+ downloads, 4.8 rating and 3 lakh+ reviews, with three 5-star reviews"></div>
+          <!-- Figma 5387:8358 -->
+          <div class="love bc">
+            <p class="love-big">Build your<br>Confidence</p>
+            <p class="love-small">with Supernova</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status bar -->
+      <div class="abs status">
+        <img src="assets2/d07b3.svg" alt="" width="23.91" height="9.327">
+        <img src="assets2/b7e81.svg" alt="" width="56.07" height="9.535">
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixed CTA -->
+  <div class="cta">
+    <div class="cta-inner">
+      <button class="btn" id="cta"><span class="cta-main"><img id="ctaIcon" src="assets2/crown-e9b98.svg" alt="" width="20" height="20"><span id="ctaText">Pay ₹499 for 3 months</span></span><span id="ctaSub"></span></button>
+      <div class="cta-tag" id="ctaTag"><div class="dtag" id="ctaCoupon"><div class="shape"><div></div></div><p id="ctaOff">50% OFF</p></div></div>
+    </div>
+  </div>
+</div>
+
+<aside class="ctrl" id="ctrl">
+  <div class="ctrl-head" id="ctrlHead">Prototype controls <span>▾</span></div>
+  <div class="ctrl-body">
+
+    <details class="coll sec" open>
+      <summary>1 · View</summary>
+      <label class="sw">Show wireframe <input type="checkbox" autocomplete="off" id="tShowWf"></label>
+    </details>
+
+    <details class="coll sec" open>
+      <summary>2 · Market</summary>
+      <label class="sw">International market <input type="checkbox" autocomplete="off" id="tIntl" checked></label>
+    </details>
+
+    <details class="coll sec" open>
+      <summary>3 · Theme</summary>
+      <div class="seg" id="accent">
+        <button data-c="black"><span class="swatch" style="background:#12151e"></span>Black</button>
+        <button data-c="violet" class="on"><span class="swatch" style="background:#6b45f4"></span>Violet</button>
+      </div>
+    </details>
+
+    <details class="coll sec">
+      <summary>4 · Header</summary>
+      <div class="sub">Header type</div>
+      <div class="seg" id="heroMode">
+        <button data-h="image" class="on">Image</button>
+        <button data-h="video">Video</button>
+        <button data-h="illustration">Rive</button>
+      </div>
+      <div class="sub">Hero title (Rive header)</div>
+      <textarea id="heroInput" rows="2" autocomplete="off" style="width:100%;resize:vertical;background:#12151e;color:#fff;border:1px solid #3a4157;border-radius:8px;padding:8px;font:inherit;margin-top:4px">Become fluent with 24x7 AI English tutor</textarea>
+      <label class="sw">Plan-based hero title <input type="checkbox" autocomplete="off" id="tTitle"></label>
+      <div class="sub">Nova voice (Rive header · Cartesia TTS)</div>
+      <textarea id="novaText" rows="2" autocomplete="off" style="width:100%;resize:vertical;background:#12151e;color:#fff;border:1px solid #3a4157;border-radius:8px;padding:8px;font:inherit;margin-top:4px">Mere saath English mein fluent baniye! Unlimited speaking practice, har galti pe feedback, aur bahut kuch. Toh chaliye, shuru karein</textarea>
+      <button class="replay" id="novaSpeak" style="width:100%;margin-top:6px">▶ Speak</button>
+      <small id="novaStatus" style="display:block;margin-top:6px;color:var(--grey);min-height:14px"></small>
+    </details>
+
+    <details class="coll sec">
+      <summary>5 · Image section</summary>
+      <div class="sub">Image (fills 393 × 180 pt, cropped to fit)</div>
+      <label class="replay" style="display:block;text-align:center;cursor:pointer">⬆ Upload image<input type="file" accept="image/*" id="sec2File" hidden></label>
+      <button class="replay" id="sec2Clear" style="width:100%;margin-top:6px">↺ Reset to default image</button>
+    </details>
+
+    <details class="coll sec">
+      <summary>6 · Plan section</summary>
+      <div id="planCountWrap">
+        <div class="sub">Subscription plans</div>
+        <div class="seg" id="planCount">
+          <button data-n="2" class="on">2 plans</button>
+          <button data-n="3">3 plans</button>
+        </div>
+      </div>
+      <div class="sub">Plan card style (International)</div>
+      <div class="seg" id="cardStyle">
+        <button data-s="band">Top band</button>
+        <button data-s="tag">Trial tag</button>
+        <button data-s="inline" class="on">Inline tag</button>
+      </div>
+      <label class="sw" style="margin-top:6px">Show detail line on plan cards <input type="checkbox" autocomplete="off" id="tDetail"></label>
+      <div class="sub">Coupon</div>
+      <label class="sw">Show 50% OFF coupon <input type="checkbox" autocomplete="off" id="tCoupons" checked></label>
+      <div class="seg" id="couponFx" style="margin-bottom:6px">
+        <button data-fx="wiggle">Coupon wiggle</button>
+        <button data-fx="confetti" class="on">Confetti burst</button>
+      </div>
+      <label class="sw">Coupon animation on plan card <input type="checkbox" autocomplete="off" id="tCoupon" checked></label>
+      <details class="coll" id="textEditor">
+        <summary>Edit plan text (International)</summary>
+        <div id="textFields"></div>
+      </details>
+      <details class="coll">
+        <summary>Outline animation on select</summary>
+        <label class="opt"><input type="radio" autocomplete="off" name="outline" value="trace"><span><b>1. Trace</b><small>A line draws around the card, then a soft glow</small></span></label>
+        <label class="opt"><input type="radio" autocomplete="off" name="outline" value="pulse"><span><b>2. Glow pulse</b><small>Halo swells out and settles into the outline</small></span></label>
+        <label class="opt"><input type="radio" autocomplete="off" name="outline" value="sweep" checked><span><b>3. Comet sweep</b><small>A bright highlight runs once around the border</small></span></label>
+        <label class="opt"><input type="radio" autocomplete="off" name="outline" value="pop"><span><b>4. Pop</b><small>Card springs up as the outline flashes in</small></span></label>
+        <label class="opt"><input type="radio" autocomplete="off" name="outline" value="ripple"><span><b>5. Ripple</b><small>Two rings expand outward and fade</small></span></label>
+        <label class="sw">Loop outline every 4s <input type="checkbox" autocomplete="off" id="tOutlineLoop"></label>
+        <button class="replay" id="replay" style="width:100%">↻ Replay on selected plan</button>
+      </details>
+    </details>
+
+    <details class="coll sec">
+      <summary>7 · Section 5 image</summary>
+      <div class="sub">Image (full width, height follows the image)</div>
+      <label class="replay" style="display:block;text-align:center;cursor:pointer">⬆ Upload image<input type="file" accept="image/*" id="sec5File" hidden></label>
+      <button class="replay" id="sec5Clear" style="width:100%;margin-top:6px">↺ Reset to default image</button>
+    </details>
+
+    <details class="coll sec">
+      <summary>8 · CTA section (always floating)</summary>
+      <div id="darkPayRow">
+        <div class="sub">Pay button colour (Violet theme)</div>
+        <div class="seg" id="payColour">
+          <button data-p="on"><span class="swatch" style="background:#12151e"></span>Black</button>
+          <button data-p="off" class="on"><span class="swatch" style="background:#6b45f4"></span>Violet</button>
+        </div>
+      </div>
+      <div class="sub">Pay button copy (International)</div>
+      <div class="seg" id="ctaCopy">
+        <button data-m="fixed" class="on">Fixed</button>
+        <button data-m="dynamic">Trial days</button>
+      </div>
+      <small style="display:block;margin-top:6px;color:var(--grey);font-size:11px" id="ctaCopyHint">"Start for FREE" on every plan</small>
+      <details class="coll">
+        <summary>Edit Pay button text (International)</summary>
+        <div id="ctaTextFields"></div>
+      </details>
+      <div class="sub">Fade above the Pay button</div>
+      <div class="slider"><small style="color:var(--grey);white-space:nowrap">Fade height</small><input type="range" id="ctaFade" min="0" max="160" step="4" value="40" autocomplete="off"><output id="ctaFadeOut" style="width:44px">40px</output></div>
+      <div class="sub">Animations</div>
+      <label class="sw">Coupon animation on Pay button <input type="checkbox" autocomplete="off" id="tCtaCoupon" checked></label>
+      <label class="sw">Pay button bump + shine <input type="checkbox" autocomplete="off" id="tPay" checked></label>
+    </details>
+
+  </div>
+</aside>
+
+<script>
+  const body = document.body;
+  const allPlans = () => [...document.querySelectorAll('.plan')].filter(p => getComputedStyle(p).display !== 'none');
+  const ctaText = document.getElementById('ctaText');
+  const ctaSub = document.getElementById('ctaSub');
+  const ctaTag = document.getElementById('ctaTag');
+  const ctaOff = document.getElementById('ctaOff');
+  const ctaCoupon = document.getElementById('ctaCoupon');
+  const btn = document.getElementById('cta');
+
+  function restart(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+  // Subtle confetti burst from a coupon. Pieces live in `host` (not the clipped card).
+  const CONFETTI_COLOURS = ['#ffc700', '#6b45f4', '#ffb2e0', '#ffffff', '#12151e', '#67c5a1'];
+  function confetti(el, host){
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const h = host.getBoundingClientRect(), r = el.getBoundingClientRect();
+    const k = (h.width / host.offsetWidth) || 1;   // page is scaled to the iPhone 16 width
+    const cx = (r.left + r.width / 2 - h.left) / k, cy = (r.top + r.height / 2 - h.top) / k;
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement('i');
+      p.className = 'confetti';
+      p.style.background = CONFETTI_COLOURS[i % CONFETTI_COLOURS.length];
+      if (i % 3 === 0) { p.style.width = '4px'; p.style.height = '4px'; p.style.borderRadius = '50%'; }
+      host.appendChild(p);
+      const a = (i / 14) * Math.PI * 2 + (Math.random() - .5) * .5;
+      const d = 22 + Math.random() * 18;
+      const dx = Math.cos(a) * d * 1.4, dy = Math.sin(a) * d - 6;   // wider than tall, slight lift
+      const rot = (Math.random() - .5) * 540;
+      p.animate([
+        { transform: `translate(${cx}px, ${cy}px) rotate(0deg) scale(.6)`, opacity: 0 },
+        { transform: `translate(${cx + dx * .7}px, ${cy + dy * .7}px) rotate(${rot * .6}deg) scale(1)`, opacity: 1, offset: .35 },
+        { transform: `translate(${cx + dx}px, ${cy + dy + 10}px) rotate(${rot}deg) scale(.9)`, opacity: 0 }
+      ], { duration: 650 + Math.random() * 200, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }).onfinish = () => p.remove();
+    }
+  }
+
+  function play(plan, ctaChanged){
+    restart(plan, 'animate');
+    if (typeof startOutlineLoop === 'function') startOutlineLoop();
+    if (plan.dataset.off && body.dataset.coupons !== 'off') {   // no coupon animations while coupons are hidden
+      const c = plan.querySelector('.dtag, .pill');
+      if (c) { restart(c, 'stamp'); if (body.dataset.couponfx === 'confetti' && body.dataset.coupon === 'on') confetti(c, plan); }
+      restart(ctaCoupon, 'stamp');
+      if (body.dataset.couponfx === 'confetti' && body.dataset.ctacoupon === 'on') confetti(ctaCoupon, ctaCoupon.closest('.cta-inner'));
+    }
+    restart(btn, 'bump');
+  }
+
+  // Pay button copy: fixed, or dynamic trial length on International plans
+  const ctaCopyFor = plan => (body.dataset.ctacopy === 'dynamic' && plan.dataset.ctaDyn) || plan.dataset.cta;
+
+  function select(plan, force){
+    if (plan.classList.contains('selected') && !force) return;
+    document.querySelectorAll('.plan').forEach(p => {
+      const on = p === plan;
+      p.classList.toggle('selected', on);
+      if (!on) p.classList.remove('animate');
+      p.setAttribute('aria-checked', on);
+      p.tabIndex = on ? 0 : -1;
+    });
+    ctaText.classList.add('swap');
+    const sub = plan.dataset.ctaSub || '';
+    if (sub) ctaSub.textContent = sub;
+    ctaSub.classList.toggle('show', !!sub);
+    setTimeout(() => { ctaText.textContent = ctaCopyFor(plan); btn.classList.toggle('has-icon', plan.dataset.ctaIcon === 'crown'); ctaText.classList.remove('swap'); }, 180);
+    if (plan.dataset.off) ctaOff.textContent = plan.dataset.off;
+    ctaTag.classList.toggle('hide', !plan.dataset.off);
+    updateTitle();
+    play(plan);
+  }
+
+  document.querySelectorAll('.plan').forEach(p => {
+    p.addEventListener('click', () => select(p));
+    p.addEventListener('keydown', e => {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); select(p); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const list = allPlans();
+        const n = list[(list.indexOf(p) + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length];
+        n.focus(); select(n);
+      }
+    });
+  });
+
+  // Controller
+  // Section 5 image upload; page height follows the image so the bottom never hides behind the Pay button
+  (() => {
+    const img = document.getElementById('sec5Img'), file = document.getElementById('sec5File'), DEFAULT = img.getAttribute('src');
+    const content = document.querySelector('.content'), reviews = document.querySelector('.reviews');
+    let url = null;
+    const fit = () => { content.style.height = (reviews.offsetTop + reviews.offsetHeight + 150) + 'px'; };
+    img.addEventListener('load', fit);
+    new MutationObserver(() => requestAnimationFrame(fit)).observe(document.body, { attributes: true });
+    file.onchange = () => { const f = file.files[0]; if (!f) return; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(f); img.src = url; file.value = ''; };
+    document.getElementById('sec5Clear').onclick = () => { if (url) URL.revokeObjectURL(url); url = null; img.src = DEFAULT; };
+    fit();
+  })();
+  // Section 2 image upload
+  (() => {
+    const slot = document.getElementById('sec2'), img = document.getElementById('sec2Img'), file = document.getElementById('sec2File');
+    let url = null;
+    file.onchange = () => {
+      const f = file.files[0]; if (!f) return;
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(f); img.src = url; slot.classList.add('has'); file.value = '';
+    };
+    const DEFAULT = img.getAttribute('src');
+    document.getElementById('sec2Clear').onclick = () => { if (url) URL.revokeObjectURL(url); url = null; img.src = DEFAULT; slot.classList.add('has'); };
+  })();
+  // Show wireframe (separate phone on the left)
+  document.getElementById('tShowWf').onchange = e => { body.dataset.showwf = e.target.checked ? 'on' : 'off'; drawWfRuler(); };
+/* Dimension ruler drawn outside the wireframe, on its left. Items are measured live from the wireframe screen. */
+function buildRuler(ruler, screen, items){
+  ruler.innerHTML = '';
+  const s = screen.getBoundingClientRect();
+  const k = s.height / screen.offsetHeight || 1;   // screen px per pt (1 unless the page is zoomed)
+  for (const it of items){
+    const [a, b] = it.span(sel => { const r = screen.querySelector(sel).getBoundingClientRect(); return { top:(r.top - s.top)/k, bottom:(r.bottom - s.top)/k }; }, screen);
+    const h = Math.round(b - a);
+    if (h <= 0) continue;
+    const el = document.createElement('div');
+    el.className = 'rl ' + (it.inner ? 'inner' : 'main');
+    el.style.top = a + 'px'; el.style.height = (b - a) + 'px';
+    el.innerHTML = '<div class="tx"><b>' + h + ' pt</b>' + it.name + '</div><div class="br"></div>';
+    ruler.appendChild(el);
+  }
+}
+  function drawWfRuler(){
+    if (body.dataset.showwf !== 'on') return;
+    const scr = document.querySelector('.wf-phone');
+    buildRuler(document.getElementById('wfRuler'), scr, [
+      { name:'Header · 4:3', span:m => [m('.wf .hero').top, m('.wf .hero').bottom] },
+      { name:'Image', span:m => [m('.wf .image').top, m('.wf .image').bottom] },
+      { name:'Cards', span:m => [m('.wf .plans-wf').top, m('.wf .plans-wf').bottom] },
+      { name:'Space', span:m => [m('.wf .plans-wf').bottom, m('.wf .cta-wf').top] },
+      { name:'Pay CTA area', span:m => [m('.wf .cta-wf').top, m('.wf .cta-wf').bottom] },
+      { name:'top pad', inner:true, span:m => { const t = m('.wf .plans-wf').top; return [t, t + parseFloat(getComputedStyle(document.querySelector('.wf .plans-wf')).paddingTop)]; } },
+      { name:'card gap', inner:true, span:m => { const c = [...document.querySelectorAll('.wf .card')]; const k = scr.getBoundingClientRect().height / scr.offsetHeight || 1, st = scr.getBoundingClientRect().top; return [(c[0].getBoundingClientRect().bottom - st)/k, (c[1].getBoundingClientRect().top - st)/k]; } },
+      { name:'button', inner:true, span:m => [m('.wf .btn-wf').top, m('.wf .btn-wf').bottom] },
+    ]);
+  }
+  window.addEventListener('resize', drawWfRuler);
+  // Wireframe plan cards are selectable
+  const wfCards = [...document.querySelectorAll('.wf .card')];
+  wfCards.forEach(c => {
+    const pick = () => wfCards.forEach(x => { x.classList.toggle('sel', x === c); x.setAttribute('aria-checked', x === c); });
+    c.addEventListener('click', pick);
+    c.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pick(); } });
+  });
+  const ctaFade = document.getElementById('ctaFade');
+  ctaFade.oninput = () => { document.documentElement.style.setProperty('--ctafade', ctaFade.value + 'px'); document.getElementById('ctaFadeOut').textContent = ctaFade.value + 'px'; };
+  document.getElementById('tDetail').onchange = e => body.dataset.detail = e.target.checked ? 'on' : 'off';
+  // ---- Edit text (International): plan names, trial tags, price lines, coupon, Pay button copy ----
+  (() => {
+    const planWrap = document.getElementById('textFields'), ctaWrap = document.getElementById('ctaTextFields');
+    let wrap = planWrap;
+    const plans = [...document.querySelectorAll('.plans-intl .plan')];
+    const field = (label, value, onInput) => {
+      const l = document.createElement('label'); l.className = 'tf'; l.textContent = label;
+      const i = document.createElement('input'); i.className = 'tin'; i.value = value; i.autocomplete = 'off';
+      i.oninput = () => onInput(i.value);
+      wrap.append(l, i);
+    };
+    const refreshCta = () => {
+      const sel = document.querySelector('.plans-intl .plan.selected');
+      if (sel && body.dataset.market === 'intl') ctaText.textContent = ctaCopyFor(sel);
+      if (body.dataset.ctacopy !== 'dynamic') document.getElementById('ctaCopyHint').textContent = '"' + plans[0].dataset.cta + '" on every plan';
+    };
+    // first word bold, like "$0 today"
+    const setBoldFirst = (el, v) => { const [a, ...rest] = v.split(' '); el.innerHTML = ''; const b = document.createElement('b'); b.textContent = a; el.append(b, rest.length ? ' ' + rest.join(' ') : ''); };
+    plans.forEach(plan => {
+      const name = plan.querySelector('.iname');
+      const h = document.createElement('div'); h.className = 'grp'; h.textContent = name.textContent + ' plan'; wrap.append(h);
+      field('Plan name', name.textContent, v => { name.textContent = v; });
+      field('Free trial tag', plan.querySelector('.trial-band').textContent, v => {
+        plan.querySelector('.trial-band').textContent = v; plan.querySelector('.trial-inline').textContent = v; });
+      field('Price line', plan.querySelector('.itoday').textContent, v => { plan.querySelector('.itoday').textContent = v; });
+      field('Detail line', plan.querySelector('.ithen').textContent, v => { plan.querySelector('.ithen').textContent = v; });
+      const coupon = plan.querySelector('.dtag p');
+      if (coupon) field('Coupon', coupon.textContent, v => { coupon.textContent = v; plan.dataset.off = v; });
+    });
+    // Pay button copy lives in the CTA section
+    wrap = ctaWrap;
+    field('Fixed mode (all plans)', plans[0].dataset.cta, v => { plans.forEach(p => p.dataset.cta = v); refreshCta(); });
+    plans.forEach(plan => field('Trial days mode · ' + plan.querySelector('.iname').textContent, plan.dataset.ctaDyn, v => { plan.dataset.ctaDyn = v; refreshCta(); }));
+  })();
+  document.getElementById('tCoupons').onchange = e => body.dataset.coupons = e.target.checked ? 'on' : 'off';
+  const heroVideo = document.getElementById('heroVideo');
+  function setHero(mode){
+    body.dataset.hero = mode;
+    document.querySelectorAll('#heroMode button').forEach(x => x.classList.toggle('on', x.dataset.h === mode));
+    if (mode === 'video') {   // plays once from the start, with sound
+      heroVideo.currentTime = 0;
+      heroVideo.muted = false;
+      heroVideo.play().catch(() => {
+        // Browser blocked sound: play muted, then unmute on the next tap/click/key
+        heroVideo.muted = true;
+        heroVideo.play().catch(() => {});
+        const unmute = () => { heroVideo.muted = false; ['pointerdown','keydown','touchstart'].forEach(e => document.removeEventListener(e, unmute, true)); };
+        ['pointerdown','keydown','touchstart'].forEach(e => document.addEventListener(e, unmute, true));
+      });
+    }
+    else heroVideo.pause();
+  }
+  document.querySelectorAll('#heroMode button').forEach(b => b.onclick = () => setHero(b.dataset.h));
+  if (body.dataset.hero === 'video') setHero('video');
+  document.querySelectorAll('#ctaCopy button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#ctaCopy button').forEach(x => x.classList.toggle('on', x === b));
+    body.dataset.ctacopy = b.dataset.m;
+    document.getElementById('ctaCopyHint').textContent = b.dataset.m === 'dynamic'
+      ? [...document.querySelectorAll('.plans-intl .plan')].map(p => p.querySelector('.iname').textContent + ': "' + p.dataset.ctaDyn + '"').join(' · ')
+      : '"' + document.querySelector('.plans-intl .plan').dataset.cta + '" on every plan';
+    const sel = document.querySelector('.plan.selected');
+    if (sel) { ctaText.classList.add('swap'); setTimeout(() => { ctaText.textContent = ctaCopyFor(sel); ctaText.classList.remove('swap'); }, 180); }
+  });
+  document.querySelectorAll('#accent button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#accent button').forEach(x => x.classList.toggle('on', x === b));
+    body.dataset.accent = b.dataset.c;
+    syncDarkPay();
+  });
+  // International plan card style under the Violet theme: top band or trial tag
+  document.querySelectorAll('#cardStyle button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#cardStyle button').forEach(x => x.classList.toggle('on', x === b));
+    body.dataset.cardstyle = b.dataset.s;
+  });
+  // Pay button colour under the Violet theme: Black (data-darkpay=on) or Violet gradient (off)
+  function syncDarkPay(){
+    const row = document.getElementById('darkPayRow');
+    row.style.opacity = body.dataset.accent === 'violet' ? 1 : .4;
+    row.style.pointerEvents = body.dataset.accent === 'violet' ? '' : 'none';
+  }
+  document.querySelectorAll('#payColour button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#payColour button').forEach(x => x.classList.toggle('on', x === b));
+    body.dataset.darkpay = b.dataset.p;
+  });
+  syncDarkPay();
+  document.getElementById('ctrlHead').onclick = () => document.getElementById('ctrl').classList.toggle('collapsed');
+  document.querySelectorAll('#couponFx button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#couponFx button').forEach(x => x.classList.toggle('on', x === b));
+    body.dataset.couponfx = b.dataset.fx;
+    const sel = document.querySelector('.plan.selected');
+    if (sel && sel.dataset.off) play(sel);   // preview it
+  });
+  document.getElementById('tCoupon').onchange = e => body.dataset.coupon = e.target.checked ? 'on' : 'off';
+  document.getElementById('tCtaCoupon').onchange = e => body.dataset.ctacoupon = e.target.checked ? 'on' : 'off';
+  document.getElementById('tPay').onchange = e => body.dataset.pay = e.target.checked ? 'on' : 'off';
+  document.querySelectorAll('input[name=outline]').forEach(r => r.onchange = () => {
+    body.dataset.outline = r.value;
+    const sel = document.querySelector('.plan.selected');
+    if (sel) restart(sel, 'animate');   // preview the new style right away
+  });
+  document.getElementById('replay').onclick = () => {
+    const sel = document.querySelector('.plan.selected');
+    if (sel) play(sel);
+  };
+  document.querySelectorAll('#planCount button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#planCount button').forEach(x => x.classList.toggle('on', x === b));
+    body.dataset.plans = b.dataset.n;
+    const sel = document.querySelector('.plan.selected');
+    if (!sel || getComputedStyle(sel).display === 'none') select(allPlans().find(p => p.dataset.off) || allPlans()[0], true);
+  });
+
+  const visibleIn = g => [...g.querySelectorAll('.plan')].filter(p => getComputedStyle(p).display !== 'none');
+  // International market toggle: swaps in the $ plan cards
+  const tIntl = document.getElementById('tIntl');
+  // Nova's line follows the market: Hinglish for ₹, pure English for International
+  const NOVA_LINES = {
+    in: 'Mere saath English mein fluent baniye! Unlimited speaking practice, har galti pe feedback, aur bahut kuch. Toh chaliye, shuru karein',
+    intl: "Become fluent in English with me! Unlimited speaking practice, feedback on every mistake, and much more. So let's get started!"
+  };
+  tIntl.onchange = () => {
+    document.getElementById('novaText').value = NOVA_LINES[tIntl.checked ? 'intl' : 'in'];
+    body.dataset.market = tIntl.checked ? 'intl' : 'in';
+    const group = document.querySelector(tIntl.checked ? '.plans-intl' : '.plans-in');
+    const target = tIntl.checked ? (group.querySelector('.plan[data-default]') || visibleIn(group)[0]) : [...group.querySelectorAll('.plan')].find(p => p.dataset.off === '50% OFF');
+    select(target, true);
+  };
+  // International is the default market. Deferred until the whole script has run, so everything
+  // select() relies on (hero title toggle etc.) is initialised first.
+  queueMicrotask(() => { if (tIntl.checked) tIntl.onchange(); });
+
+  // Outline animation repeats on the selected plan every 4s
+  const OUTLINE_LOOP_MS = 4000;
+  let outlineTimer = null;
+  function startOutlineLoop(){
+    clearInterval(outlineTimer); outlineTimer = null;
+    if (!document.getElementById('tOutlineLoop').checked) return;
+    outlineTimer = setInterval(() => {
+      const sel = document.querySelector('.plan.selected');
+      if (sel && getComputedStyle(sel).display !== 'none') restart(sel, 'animate');
+    }, OUTLINE_LOOP_MS);
+  }
+  document.getElementById('tOutlineLoop').onchange = startOutlineLoop;
+  window.addEventListener('load', () => setTimeout(() => { restart(document.querySelector('.plan.selected'), 'animate'); startOutlineLoop(); }, 300));
+
+  // Hero title copy follows the selected plan when the toggle is on
+  const heroTitle = document.getElementById('heroTitle');
+  let DEFAULT_TITLE = heroTitle.textContent;
+  // Hero title input: edits the default title live (also used for Monthly when the plan-based title is on)
+  const heroInput = document.getElementById('heroInput');
+  heroInput.value = DEFAULT_TITLE;
+  heroInput.oninput = () => {
+    DEFAULT_TITLE = heroInput.value.trim() || ' ';
+    const sel = document.querySelector('.plan.selected');
+    if (!(tTitle.checked && sel && sel.dataset.title)) heroTitle.textContent = DEFAULT_TITLE;
+  };
+  const tTitle = document.getElementById('tTitle');
+  function updateTitle(){
+    const sel = document.querySelector('.plan.selected');
+    const next = (tTitle.checked && sel && sel.dataset.title) || DEFAULT_TITLE;
+    if (heroTitle.textContent === next) return;
+    heroTitle.classList.add('swap');
+    setTimeout(() => { heroTitle.textContent = next; heroTitle.classList.remove('swap'); }, 200);
+  }
+  tTitle.onchange = updateTitle;
+
+</script>
+
+<!-- Rive runtime (vanilla equivalent of @rive-app/react-canvas ^4.30) -->
+<script src="https://unpkg.com/@rive-app/canvas@2.30.0/rive.js"></script>
+<script>
+/* ===== Nova TTS + Rive lip sync (ported from nova-tts-rive-port.md) ===== */
+(() => {
+  const ARTBOARD = 'Main', STATE_MACHINE = 'State Machine 1';
+  // Amplitude -> mouth shape. Hysteresis (UP/DOWN) stops flicker on consonants;
+  // MIN_HOLD_MS stops it switching faster than the eye reads.
+  const MIN_HOLD_MS = 110, GAIN = 3.0, SILENCE = 0.05;
+  const LEVEL_SHAPE = [0, 1, 2, 2], UP = [0.05, 0.34, 0.6], DOWN = [0.04, 0.2, 0.46];
+  const levelForAmp = (amp, level) => {
+    while (level < 3 && amp >= UP[level]) level++;
+    while (level > 0 && amp < DOWN[level - 1]) level--;
+    return level;
+  };
+
+  // --- Avatar ---
+  const canvas = document.querySelector('#novaRive canvas');
+  let visemeProp = null;
+  const setViseme = v => { if (visemeProp) visemeProp.value = v; };
+  let riv = null;
+  if (window.rive) {
+    riv = new rive.Rive({
+      src: 'assets2/supernova.riv', canvas, artboard: ARTBOARD, stateMachines: STATE_MACHINE,
+      layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.Center }),
+      autoplay: true, autoBind: true,
+      onLoad: () => {
+        riv.resizeDrawingSurfaceToCanvas();
+        visemeProp = riv.viewModelInstance?.number('visemes') || null;
+        document.body.classList.add('rive-ready');   // swap the static PNG for the rig
+      },
+    });
+    window.addEventListener('resize', () => riv.resizeDrawingSurfaceToCanvas());
+  }
+
+  let raf = null;
+  function stopMouth(){ if (raf !== null) { cancelAnimationFrame(raf); raf = null; } setViseme(0); }
+  function startMouth(analyser){
+    stopMouth();
+    const data = new Uint8Array(analyser.fftSize);
+    let smoothedAmp = 0, targetViseme = 0, curLevel = 0, lastSwitch = 0;
+    const tick = now => {
+      analyser.getByteTimeDomainData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) { const x = (data[i] - 128) / 128; sum += x * x; }
+      const target = Math.min(Math.sqrt(sum / data.length) * GAIN, 1);
+      const k = target > smoothedAmp ? 0.5 : target < SILENCE ? 0.45 : 0.18;
+      smoothedAmp += (target - smoothedAmp) * k;
+      curLevel = levelForAmp(smoothedAmp, curLevel);
+      const shape = LEVEL_SHAPE[curLevel];
+      if (shape !== targetViseme && now - lastSwitch > MIN_HOLD_MS) { targetViseme = shape; lastSwitch = now; setViseme(shape); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  }
+  // Stop the mouth if the tab is backgrounded mid-sentence.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') stopMouth(); });
+
+  // --- Speech ---
+  let ctx = null, source = null, speaking = false;
+  // Must run from a real user gesture, once: a context made outside a gesture starts suspended.
+  function unlock(){
+    if (!ctx || ctx.state === 'closed') ctx = new AudioContext();
+    ctx.resume().catch(() => {});
+  }
+  const once = () => { unlock(); ['pointerdown','touchstart','keydown'].forEach(e => document.removeEventListener(e, once, true)); };
+  ['pointerdown','touchstart','keydown'].forEach(e => document.addEventListener(e, once, true));
+
+  // Emoji are display-only; Cartesia would read or mangle them.
+  const ZWJ = String.fromCodePoint(0x200d), VS16 = String.fromCodePoint(0xfe0f);
+  const EMOJI = new RegExp(`\\p{Extended_Pictographic}(${ZWJ}\\p{Extended_Pictographic})*${VS16}?`, 'gu');
+  const forTts = t => t.replace(EMOJI, '').replace(/\s{2,}/g, ' ').trim();
+
+  async function speak(text, onEnd){
+    try { source?.stop(); } catch {}
+    source = null; stopMouth();
+    text = forTts(text || '');
+    if (!ctx || !text) { onEnd?.(new Error(ctx ? 'empty text' : 'audio locked')); return; }
+    if (ctx.state === 'suspended') await ctx.resume();
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024; analyser.smoothingTimeConstant = 0.6;
+    try {
+      const res = await fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+      if (!res.ok) throw new Error('TTS ' + res.status);
+      const buffer = await ctx.decodeAudioData(await res.arrayBuffer());
+      const src = ctx.createBufferSource();
+      src.buffer = buffer; source = src;
+      src.connect(analyser); analyser.connect(ctx.destination);
+      src.onended = () => { if (source === src) source = null; speaking = false; stopMouth(); onEnd?.(); };
+      src.start();
+      speaking = true; startMouth(analyser);          // AFTER start() + analyser wired
+    } catch (e) { speaking = false; stopMouth(); onEnd?.(e); }
+  }
+
+  window.nova = { speak, unlock, get isSpeaking(){ return speaking; }, get viseme(){ return visemeProp ? visemeProp.value : null; }, setViseme };
+
+  // Prototype control: Speak button
+  const btnSpeak = document.getElementById('novaSpeak'), status = document.getElementById('novaStatus');
+  btnSpeak.onclick = () => {
+    status.textContent = 'Speaking…';
+    speak(document.getElementById('novaText').value, err => {
+      status.textContent = !err ? '' : /TTS 50[02]/.test(err.message) ? 'TTS failed – check CARTESIA_API_KEY in .env.local' : 'Could not play: ' + err.message;
+    });
+  };
+})();
+</script>
+<script>
+/* Learner avatars: every 5s all three flip (lightly staggered) to the three faces not currently shown,
+   so no face is ever on screen twice at the same time. */
+(() => {
+  const PEOPLE = [...[1, 2, 3, 4, 5, 6].map(n => `assets2/people/p${n}.png`),
+                  ...['book', 'doubt', 'mic', 'speaking'].map(n => `assets2/icons/${n}.svg`)];   // photos + feature icons, mixed at random
+  const setFace = (img, src) => {
+    img.src = src;
+    const ico = (src.match(/\/icons\/(\w+)\.svg$/) || [])[1];
+    img.classList.toggle('ico', !!ico);
+    if (ico) img.dataset.ico = ico; else delete img.dataset.ico;
+  };
+  const FLIP_MS = 5000, STAGGER_MS = 140;
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  PEOPLE.forEach(src => { const i = new Image(); i.src = src; });   // preload so flips never show a blank face
+  const cards = [...document.querySelectorAll('.flip')].map(el => ({ inner: el.querySelector('.flip-in'), faces: el.querySelectorAll('.face'), turns: 0 }));
+  let shown = shuffle([...PEOPLE]).slice(0, cards.length);
+  cards.forEach((c, i) => { setFace(c.faces[0], shown[i]); });
+  function flipAll(){
+    const next = shuffle(PEOPLE.filter(p => !shown.includes(p))).slice(0, cards.length);
+    cards.forEach((c, i) => {
+      const hidden = c.faces[(c.turns + 1) % 2];      // the face currently turned away
+      setFace(hidden, next[i]);
+      setTimeout(() => { c.turns++; c.inner.style.transform = `rotateY(${c.turns * 180}deg)`; }, i * STAGGER_MS);
+    });
+    shown = next;
+  }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(flipAll, FLIP_MS);
+})();
+</script>
+</body>
+</html>

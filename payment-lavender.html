@@ -232,10 +232,13 @@
   .wf-phone .wf{display:block}
   @media (max-width:420px){ .wf-wrap{display:none !important} }
   /* Height ruler left of the wireframe */
-  .wf-ruler{position:relative;width:190px;height:min(100vh,852px);flex:none}
+  .wf-ruler{position:relative;width:280px;height:min(100vh,852px);flex:none}
   .rl{position:absolute;display:flex;align-items:center;gap:8px}
   .rl.main{right:62px}
   .rl.inner{right:4px}
+  .rl.far{right:150px}
+  .rl.far .br{border-color:#7fb0ff}
+  .rl.far .tx b{color:#9cc2ff}
   .rl .br{align-self:stretch;width:8px;border:1.5px solid #9aa0ad;border-right:0}
   .rl.inner .br{width:6px;border-color:#ff7a7f}
   .rl .tx{text-align:right;font-size:11px;color:#b9bfcc;line-height:1.25;white-space:nowrap;font-family:'Onest',sans-serif}
@@ -272,7 +275,8 @@
   .wf .radio-wf{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--wl);flex:none;display:flex;align-items:center;justify-content:center}
   .wf .card.sel .radio-wf{background:#1f2330;border-color:#1f2330}
   .wf .card.sel .radio-wf::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
-  .wf .spacer{height:137px}
+  .wf .sec5{height:858px;margin-top:12px;border-top:1.5px dashed var(--wl)}   /* section 5: image, below the fold */
+  .wf .spacer{height:150px}   /* room to scroll section 5 clear of the floating CTA */
   .wf .cta-wf{position:absolute;left:0;right:0;bottom:0;height:106px;padding:16px 16px 34px;border-top:1.5px dashed var(--wl);background:linear-gradient(to top,#f6f7f9 70%,rgba(246,247,249,0));z-index:4}
   .wf .cta-wf .num{top:-4px}
   .wf .btn-wf{height:56px;border-radius:14px;background:#1f2330;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px}
@@ -408,6 +412,9 @@
   .sec{border-top:1px solid #2e3446;padding-top:12px}
   .ctrl-body > .sec:first-child{border-top:0;padding-top:0}
   .sec > summary{font-size:12px;color:#fff;letter-spacing:.4px}
+  .sec > summary .st{display:flex;align-items:center;gap:8px}
+  .secnum{flex:none;width:20px;height:20px;border-radius:50%;background:#ff5a5f;color:#fff;font-size:11px;font-weight:700;letter-spacing:0;
+    display:inline-flex;align-items:center;justify-content:center;text-transform:none}
   .sec .sub{font-size:11px;color:var(--grey);margin:12px 0 6px;font-weight:500}
   .sec > .sub:first-of-type{margin-top:2px}
   .sec .coll{margin-top:12px;background:#171a24;border:1px solid #2a2f3e;border-radius:10px;padding:10px}
@@ -428,7 +435,7 @@
 
   /* Reviews */
   .reviews{left:-1px;top:665px;width:362px;display:flex;flex-direction:column;gap:20px}
-  .sec5-img{width:360px;margin-left:1px}
+  .sec5-img{width:360px;margin-left:1px;margin-top:-20px}   /* section 5 sits 20px higher */
   .sec5-img img{display:block;width:100%;height:auto}
   .rv-cards{display:flex;flex-direction:column;gap:32px;align-items:center}
   .rv-list{width:324px;display:flex;flex-direction:column;gap:16px}
@@ -478,6 +485,7 @@
         <div class="card" role="radio" aria-checked="false" tabindex="0"><div class="pill">TAG</div><div class="txt"><div class="bar t"></div><div class="bar m"></div><div class="bar s"></div></div><div class="radio-wf"></div></div>
         <div class="card sel" role="radio" aria-checked="true" tabindex="0"><div class="pill">TAG</div><div class="txt"><div class="bar t"></div><div class="bar m"></div><div class="bar s"></div></div><div class="radio-wf"></div></div>
       </div>
+      <div class="ph sec5"><svg class="x" preserveAspectRatio="none" viewBox="0 0 100 100"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></svg><span class="num">5</span><div class="lbl"><b>Section 5 · Image</b>Testimonials · full width<br><small>height follows the image · scrolls under the floating Pay CTA</small></div></div>
       <div class="spacer"></div>
     </div>
     <div class="cta-wf"><span class="num">4</span><div class="btn-wf">Pay CTA</div></div>
@@ -635,17 +643,17 @@
   <div class="ctrl-body">
 
     <details class="coll sec" open>
-      <summary>1 · View</summary>
+      <summary><span class="st">View</span></summary>
       <label class="sw">Show wireframe <input type="checkbox" autocomplete="off" id="tShowWf"></label>
     </details>
 
     <details class="coll sec" open>
-      <summary>2 · Market</summary>
+      <summary><span class="st">Market</span></summary>
       <label class="sw">International market <input type="checkbox" autocomplete="off" id="tIntl" checked></label>
     </details>
 
     <details class="coll sec" open>
-      <summary>3 · Theme</summary>
+      <summary><span class="st">Theme</span></summary>
       <div class="seg" id="accent">
         <button data-c="black"><span class="swatch" style="background:#12151e"></span>Black</button>
         <button data-c="violet" class="on"><span class="swatch" style="background:#6b45f4"></span>Violet</button>
@@ -653,7 +661,7 @@
     </details>
 
     <details class="coll sec">
-      <summary>4 · Header</summary>
+      <summary><span class="st"><span class="secnum">1</span>Header</span></summary>
       <div class="sub">Header type</div>
       <div class="seg" id="heroMode">
         <button data-h="image" class="on">Image</button>
@@ -670,14 +678,14 @@
     </details>
 
     <details class="coll sec">
-      <summary>5 · Image section</summary>
+      <summary><span class="st"><span class="secnum">2</span>Image section</span></summary>
       <div class="sub">Image (fills 393 × 180 pt, cropped to fit)</div>
       <label class="replay" style="display:block;text-align:center;cursor:pointer">⬆ Upload image<input type="file" accept="image/*" id="sec2File" hidden></label>
       <button class="replay" id="sec2Clear" style="width:100%;margin-top:6px">↺ Reset to default image</button>
     </details>
 
     <details class="coll sec">
-      <summary>6 · Plan section</summary>
+      <summary><span class="st"><span class="secnum">3</span>Plan section</span></summary>
       <div id="planCountWrap">
         <div class="sub">Subscription plans</div>
         <div class="seg" id="planCount">
@@ -716,14 +724,7 @@
     </details>
 
     <details class="coll sec">
-      <summary>7 · Section 5 image</summary>
-      <div class="sub">Image (full width, height follows the image)</div>
-      <label class="replay" style="display:block;text-align:center;cursor:pointer">⬆ Upload image<input type="file" accept="image/*" id="sec5File" hidden></label>
-      <button class="replay" id="sec5Clear" style="width:100%;margin-top:6px">↺ Reset to default image</button>
-    </details>
-
-    <details class="coll sec">
-      <summary>8 · CTA section (always floating)</summary>
+      <summary><span class="st"><span class="secnum">4</span>CTA section (always floating)</span></summary>
       <div id="darkPayRow">
         <div class="sub">Pay button colour (Violet theme)</div>
         <div class="seg" id="payColour">
@@ -746,6 +747,13 @@
       <div class="sub">Animations</div>
       <label class="sw">Coupon animation on Pay button <input type="checkbox" autocomplete="off" id="tCtaCoupon" checked></label>
       <label class="sw">Pay button bump + shine <input type="checkbox" autocomplete="off" id="tPay" checked></label>
+    </details>
+
+    <details class="coll sec">
+      <summary><span class="st"><span class="secnum">5</span>Image (testimonials)</span></summary>
+      <div class="sub">Image (full width, height follows the image)</div>
+      <label class="replay" style="display:block;text-align:center;cursor:pointer">⬆ Upload image<input type="file" accept="image/*" id="sec5File" hidden></label>
+      <button class="replay" id="sec5Clear" style="width:100%;margin-top:6px">↺ Reset to default image</button>
     </details>
 
   </div>
@@ -873,7 +881,7 @@ function buildRuler(ruler, screen, items){
     const h = Math.round(b - a);
     if (h <= 0) continue;
     const el = document.createElement('div');
-    el.className = 'rl ' + (it.inner ? 'inner' : 'main');
+    el.className = 'rl ' + (it.far ? 'far' : it.inner ? 'inner' : 'main');
     el.style.top = a + 'px'; el.style.height = (b - a) + 'px';
     el.innerHTML = '<div class="tx"><b>' + h + ' pt</b>' + it.name + '</div><div class="br"></div>';
     ruler.appendChild(el);
@@ -886,7 +894,8 @@ function buildRuler(ruler, screen, items){
       { name:'Header · 4:3', span:m => [m('.wf .hero').top, m('.wf .hero').bottom] },
       { name:'Image', span:m => [m('.wf .image').top, m('.wf .image').bottom] },
       { name:'Cards', span:m => [m('.wf .plans-wf').top, m('.wf .plans-wf').bottom] },
-      { name:'Space', span:m => [m('.wf .plans-wf').bottom, m('.wf .cta-wf').top] },
+      { name:'Section 5 · image<br>scrolls under the CTA', far:true, span:m => [m('.wf .sec5').top, m('.wf .sec5').bottom] },
+      { name:'gap', inner:true, span:m => [m('.wf .plans-wf').bottom, m('.wf .sec5').top] },
       { name:'Pay CTA area', span:m => [m('.wf .cta-wf').top, m('.wf .cta-wf').bottom] },
       { name:'top pad', inner:true, span:m => { const t = m('.wf .plans-wf').top; return [t, t + parseFloat(getComputedStyle(document.querySelector('.wf .plans-wf')).paddingTop)]; } },
       { name:'card gap', inner:true, span:m => { const c = [...document.querySelectorAll('.wf .card')]; const k = scr.getBoundingClientRect().height / scr.offsetHeight || 1, st = scr.getBoundingClientRect().top; return [(c[0].getBoundingClientRect().bottom - st)/k, (c[1].getBoundingClientRect().top - st)/k]; } },

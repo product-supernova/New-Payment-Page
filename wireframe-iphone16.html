@@ -17,10 +17,13 @@
   html,body{height:100%}
   body{background:#2a2d36;font-family:'Onest',system-ui,sans-serif;color:var(--ink);display:flex;justify-content:center;align-items:flex-start;gap:48px;padding:40px 24px;flex-wrap:wrap}
   /* Height ruler, outside the mockup on its left (aligned to the screen, 12px bezel) */
-  .ruler{position:relative;width:190px;height:var(--h);margin-top:12px;margin-right:-26px;flex:none}
+  .ruler{position:relative;width:280px;height:var(--h);margin-top:12px;margin-right:-26px;flex:none}
   .rl{position:absolute;display:flex;align-items:center;gap:8px}
   .rl.main{right:62px}
   .rl.inner{right:4px}
+  .rl.far{right:150px}
+  .rl.far .br{border-color:#7fb0ff}
+  .rl.far .tx b{color:#9cc2ff}
   .rl .br{align-self:stretch;width:8px;border:1.5px solid #9aa0ad;border-right:0}
   .rl.inner .br{width:6px;border-color:#ff7a7f}
   .rl .tx{text-align:right;font-size:11px;color:#b9bfcc;line-height:1.25;white-space:nowrap}
@@ -76,7 +79,8 @@
   .card.sel .radio::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
 
   /* spacer so content scrolls clear of the fixed CTA */
-  .spacer{height:137px}   /* 295 + 180 + 240 = 715; fills to 852 */
+  .sec5{height:858px;margin-top:12px}   /* section 5: image, below the fold */
+  .spacer{height:150px}   /* room to scroll section 5 clear of the floating CTA */
 
   /* 4. Pay CTA: standard, fixed at the bottom */
   .cta{position:absolute;left:0;right:0;bottom:0;height:106px;padding:16px 16px var(--safe-bottom);border-top:1.5px dashed var(--line);background:linear-gradient(to top,var(--page) 70%,rgba(246,247,249,0));z-index:4}
@@ -137,6 +141,7 @@
         </div>
       </div>
 
+      <div class="ph sec5"><svg class="x" preserveAspectRatio="none" viewBox="0 0 100 100"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></svg><span class="tag">5</span><div class="lbl"><b>Section 5 · Image</b>Testimonials · full width<br><small>height follows the image · scrolls under the floating Pay CTA</small></div></div>
       <div class="spacer"></div>
     </div>
 
@@ -151,12 +156,13 @@
 
 <div class="spec">
   <h1>Payment screen · wireframe</h1>
-  <p class="sub">iPhone 16 · 393 × 852 pt. The content scrolls; the Pay CTA stays fixed.</p>
+  <p class="sub">iPhone 16 · 393 × 852 pt. Sections 1–3 and the CTA fill the first screen; section 5 sits below the fold. The content scrolls; the Pay CTA stays fixed.</p>
   <ol>
     <li><span>1</span><div><b>Hero video or image</b><br>4:3 ratio, full width, edge to edge from the top (sits under the status bar).<div class="dim2">393 × 295 pt</div></div></li>
     <li><span>2</span><div><b>Image section</b><br>Full width image, fixed height.<div class="dim2">393 × 180 pt</div></div></li>
     <li><span>3</span><div><b>Cards</b><br>Two selectable plan cards, 20 pt top padding, 16 pt side margins, 10 pt gap between cards. Tap a card to select it.<div class="dim2">393 × 240 pt section · 361 pt wide cards</div></div></li>
-    <li><span>4</span><div><b>Pay CTA</b><br>Standard full-width button, fixed at the bottom above the home indicator.<div class="dim2">393 × 106 pt area · button 361 × 56 pt · 16 pt margins · 34 pt bottom safe area</div></div></li>
+    <li><span>4</span><div><b>Pay CTA · always floating</b><br>Standard full-width button, fixed at the bottom above the home indicator. Everything else scrolls under it.<div class="dim2">393 × 106 pt area · button 361 × 56 pt · 16 pt margins · 34 pt bottom safe area</div></div></li>
+    <li><span>5</span><div><b>Section 5 · Image</b><br>Testimonials image under the cards, full width; its height follows the image. Starts 12 pt below the cards, below the fold, and scrolls up under the floating Pay CTA.<div class="dim2">393 × 858 pt with the default image · 12 pt gap above</div></div></li>
   </ol>
   <div class="device-meta">Safe areas: 59 pt top (Dynamic Island), 34 pt bottom (home indicator).</div>
 </div>
@@ -179,7 +185,7 @@ function buildRuler(ruler, screen, items){
     const h = Math.round(b - a);
     if (h <= 0) continue;
     const el = document.createElement('div');
-    el.className = 'rl ' + (it.inner ? 'inner' : 'main');
+    el.className = 'rl ' + (it.far ? 'far' : it.inner ? 'inner' : 'main');
     el.style.top = a + 'px'; el.style.height = (b - a) + 'px';
     el.innerHTML = '<div class="tx"><b>' + h + ' pt</b>' + it.name + '</div><div class="br"></div>';
     ruler.appendChild(el);
@@ -191,7 +197,8 @@ function buildRuler(ruler, screen, items){
       { name:'Header · 4:3', span:m => [m('.hero').top, m('.hero').bottom] },
       { name:'Image', span:m => [m('.image').top, m('.image').bottom] },
       { name:'Cards', span:m => [m('.plans').top, m('.plans').bottom] },
-      { name:'Space', span:m => [m('.plans').bottom, m('.cta').top] },
+      { name:'Section 5 · image<br>scrolls under the CTA', far:true, span:m => [m('.sec5').top, m('.sec5').bottom] },
+      { name:'gap', inner:true, span:m => [m('.plans').bottom, m('.sec5').top] },
       { name:'Pay CTA area', span:m => [m('.cta').top, m('.cta').bottom] },
       { name:'top pad', inner:true, span:m => { const t = m('.plans').top; return [t, t + parseFloat(getComputedStyle(document.querySelector('.plans')).paddingTop)]; } },
       { name:'card gap', inner:true, span:m => { const c = [...document.querySelectorAll('.card')], st = scr.getBoundingClientRect().top; return [c[0].getBoundingClientRect().bottom - st, c[1].getBoundingClientRect().top - st]; } },

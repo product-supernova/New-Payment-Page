@@ -115,10 +115,10 @@
 
   /* Plans */
   /* Section 3 (wireframe): plan cards, 435-655 (393 x 240 pt) */
-  .plans{left:19px;top:445px;width:320px;display:flex;flex-direction:column;gap:-1px}
+  .plans{left:24px;top:445px;width:312px;display:flex;flex-direction:column;gap:-1px}
   .plans>.plan+.plan{margin-top:-1px} /* card-to-card visible gap = 8px (Figma) */
   .plan{position:relative;height:95px;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
-  .plan-card{position:absolute;left:0;top:9px;width:320px;height:86px;background:var(--card);border-radius:20px;
+  .plan-card{position:absolute;left:0;top:9px;width:312px;height:86px;background:var(--card);border-radius:20px;
     border:1.5px solid #fff;display:flex;align-items:center;justify-content:space-between;padding:0 11px 0 13px;overflow:hidden;
     transition:border-color .25s ease, box-shadow .25s ease, transform .15s ease}
   .plan.selected .plan-card{border:2.5px solid var(--accent);padding-left:11.5px;padding-right:9.5px;box-shadow:0 4px 8px rgba(23,31,41,.06)}
@@ -167,7 +167,7 @@
   .dtag p{position:absolute;left:33.01px;top:calc(50% + .32px);transform:translate(-50%,-50%);width:54.02px;text-align:center;font-weight:700;font-size:12px;color:var(--ink);white-space:nowrap;line-height:normal}
 
   /* ===== Outline animations (style chosen in the controller) ===== */
-  .fx{position:absolute;left:0;top:9px;width:320px;height:86px;border-radius:20px;pointer-events:none;z-index:1}
+  .fx{position:absolute;left:0;top:9px;width:312px;height:86px;border-radius:20px;pointer-events:none;z-index:1}
   .trace{overflow:visible}
   .trace rect{fill:none;stroke:var(--comet);stroke-width:2.5;stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0}
   .glow,.ring,.ring2,.sweep{opacity:0}
@@ -327,7 +327,7 @@
   body[data-plans="3"][data-market="in"] .content{height:1940px}
 
   /* ===== International market plans (Figma 5437:8891) ===== */
-  .plans-intl{left:19px;top:445px;width:320px;display:none;flex-direction:column;gap:0}
+  .plans-intl{left:24px;top:445px;width:312px;display:none;flex-direction:column;gap:0}
   body[data-market="intl"] .plans-in{display:none}
   body[data-market="intl"] .plans-intl{display:flex}
   body[data-market="intl"] .reviews{top:724px}
@@ -343,10 +343,12 @@
   .plan.intl.selected .icard{--band:var(--accent);--body:#e7cffe;padding:0}
   .ibody{height:100%;border-radius:18.5px;background:var(--body);padding:8px 8px 8px 12px;display:flex;gap:8px;align-items:flex-start;
     transition:background-color .3s ease}
-  /* unselected card: no white outline (border painted in the card fill, so the size doesn't change) */
+  /* unselected card: 1.5px border painted in the card fill (size unchanged); the visible outline is the 0.5px white one below */
   .plan.intl:not(.selected) .icard{border-left-color:var(--body);border-right-color:var(--body);border-bottom-color:var(--body)}
   body[data-cardstyle="tag"] .plan.intl:not(.selected) .icard,body[data-cardstyle="inline"] .plan.intl:not(.selected) .icard{border-color:var(--body);background:var(--body)}
   .plan:not(.selected) .plan-card{border-color:transparent}
+  /* unselected card: thin 0.5px white outline, drawn inside the card edge so the layout doesn't move */
+  .plan.intl:not(.selected) .icard,.plan:not(.selected) .plan-card{outline:.5px solid #fff;outline-offset:-.5px}
   /* selected card: 2.5px outline (unselected stays 1.5px) */
   .plan.intl.selected .icard{border-width:24px 2.5px 2.5px}
   body[data-cardstyle="tag"] .plan.intl.selected .icard,body[data-cardstyle="inline"] .plan.intl.selected .icard{border-width:2.5px}
@@ -392,8 +394,14 @@
     transition:background-color .25s ease}
   .radio img{width:9.3px;height:9px;opacity:0;transform:scale(.4);transition:opacity .2s ease, transform .35s cubic-bezier(.34,1.56,.64,1)}
   .plan.intl.selected .radio{background:var(--accent);border-color:var(--accent)}
+  .plan.intl .radio{margin-right:4.5px}   /* unselected: 1.5 border + 8 padding + 4.5 = 14px right gap */
+  .plan.intl.selected .radio{margin-right:3.5px}   /* selected: 2.5 border + 8 padding + 3.5 = 14px right gap */
+  .plan.intl:not(.selected) .radio{width:18px;height:18px}   /* unselected checkbox 18px */
+  /* equal 14px inner gap on the left (card edge to text) and right (card edge to checkbox), in both states */
+  body[data-market] .plans-intl .plan.intl:not(.selected) .ibody{padding-left:12.5px}
+  body[data-market] .plans-intl .plan.intl.selected .ibody{padding-left:11.5px}
   .plan.intl.selected .radio img{opacity:1;transform:scale(1)}
-  .plan.intl:not(.selected) .radio{background:transparent;border-color:#fff}   /* unselected checkbox: no fill, 1.5px white outline, no tick */
+  .plan.intl:not(.selected) .radio{background:transparent;border-color:#fff;border-width:1px}   /* unselected checkbox: no fill, 1px white outline (inside, still 20px), no tick */
   .plan.intl:not(.selected) .iname,.plan.intl:not(.selected) .itoday{color:var(--ink-65)}   /* unselected: all card text 65% of #12151E */
   .idetails{display:flex;flex-direction:column;gap:4px;align-items:flex-start;width:188px;flex:none;color:var(--ink)}
   .iname{font-weight:700;font-size:16px;letter-spacing:.16px;line-height:normal;white-space:nowrap}
@@ -533,7 +541,7 @@
     <div class="content">
 
       <!-- Hero video option: full width (1080x652 -> 360x217), plays once from the start, no loop -->
-      <img class="abs hero-image" src="assets2/hero-image.webp" alt="Become fluent with 24x7 AI English tutor">
+      <img class="abs hero-image" src="assets2/hero-image.png" alt="Become fluent with 24x7 AI English tutor">
       <video class="abs hero-video" id="heroVideo" src="assets2/video/teacher-hero.mp4" playsinline preload="auto"></video>
 
       <!-- Hero -->

@@ -299,6 +299,26 @@
   /* 3-plan option */
   .annual{display:none}
   body[data-plans="3"] .annual{display:block}
+  .plan.intl.extra{display:none}
+  body[data-plans="3"][data-cardstyle="inline"] .plan.intl.extra{display:block}
+  /* 3 plans, Inline tag: tighter cards (8px inner padding top and bottom) so the third card peeks above the Pay button */
+  body[data-plans="3"][data-cardstyle="inline"] .plans-intl{gap:10px}
+  body[data-plans="3"][data-cardstyle="inline"] .plan.intl,
+  body[data-plans="3"][data-cardstyle="inline"] .plan.intl .icard,
+  body[data-plans="3"][data-cardstyle="inline"] .plan.intl .fx{height:66px}
+  body[data-plans="3"][data-cardstyle="inline"] .ibody,
+  body[data-plans="3"][data-cardstyle="inline"] .plan.intl.selected .ibody{padding:8px 8px 8px 12px}
+  body[data-plans="3"][data-cardstyle="inline"][data-market="intl"] .reviews{top:694px}
+  /* 3 plans, Inline tag: 10px corners (inner panel 10 - 1.5 outline; outline animations follow) */
+  body[data-plans="3"][data-cardstyle="inline"] .plan.intl .icard,
+  body[data-plans="3"][data-cardstyle="inline"] .plan.intl .fx{border-radius:10px}
+  body[data-plans="3"][data-cardstyle="inline"] .plan.intl .ibody{border-radius:8.5px}
+  body[data-plans="3"][data-cardstyle="inline"] .plan.intl .trace rect{rx:9px}
+  /* ...with the detail line switched on the cards need room for one more line */
+  body[data-plans="3"][data-cardstyle="inline"][data-detail="on"] .plan.intl,
+  body[data-plans="3"][data-cardstyle="inline"][data-detail="on"] .plan.intl .icard,
+  body[data-plans="3"][data-cardstyle="inline"][data-detail="on"] .plan.intl .fx{height:85px}
+  body[data-plans="3"][data-cardstyle="inline"][data-detail="on"][data-market="intl"] .reviews{top:751px}
   /* make room for the third plan */
   .reviews{transition:top .3s ease}
   body[data-plans="3"][data-market="in"] .reviews{top:759px}
@@ -599,6 +619,21 @@
               <div class="iname-row"><p class="iname">Yearly</p><span class="trial-inline">FREE TRIAL</span><div class="dtag"><div class="shape"><div></div></div><p>50% OFF</p></div></div>
               <p class="itoday">7 days free, then $49.99/month</p>
               <p class="ithen">Then $49.99/year, just $4.17/month</p>
+            </div>
+            </div>
+          </div>
+          <div class="fx glow"></div><div class="fx ring"></div><div class="fx ring2"></div><div class="fx sweep"></div>
+          <svg class="fx trace" viewBox="0 0 320 106" preserveAspectRatio="none"><rect x="1" y="1" width="318" height="104" rx="19" pathLength="1"/></svg>
+          <div class="trial-band">FREE TRIAL</div>
+        </div>
+        <div class="plan intl extra" data-cta="Start for FREE" data-cta-dyn="Start Free for 5 days" data-cta-icon="crown" data-off="" role="radio" aria-checked="false" tabindex="-1">
+          <div class="plan-card icard">
+            <div class="ibody">
+            <span class="radio"><img src="assets2/374d2.svg" alt=""></span>
+            <div class="idetails">
+              <div class="iname-row"><p class="iname">Quarterly</p><span class="trial-inline">FREE TRIAL</span></div>
+              <p class="itoday">5 days free, then $29.99/3 months</p>
+              <p class="ithen">Then $29.99 every 3 months</p>
             </div>
             </div>
           </div>
